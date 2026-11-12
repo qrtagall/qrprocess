@@ -1,11 +1,12 @@
 {
   "_comment": "prefixAliases: QR prefix → cell. prefixIcons: emoji (e.g. \"🚗\") OR image URL/path (png, gif, webp, svg) shown at QR center. Other examples: \"TMP1\": \"https://process.qrtagall.com/icons/partner.gif\",\"PLT\": \"./icons/plant.png\"",
-  "version": 10,
+  "version": 11,
   "defaultCell": "IN",
   "defaultPrefixIcon": "https://raw.githubusercontent.com/qrtagall/qrjourney/refs/heads/main/Logo_small.png",
   "prefixIcons": {
     "TMP": "🧪",
     "TEMP": "🧪",
+    "BND": "⭕",
     "VEH": "🚗",
     "PLT": "🏭",
     "FLO1": "./icons/flo1-logo.png",
@@ -55,6 +56,7 @@
   "prefixAliases": {
     "TMP": "IN",
     "TEMP": "IN",
+    "BND": "IN",
     "RNT": "RNT",
     "RNTT": "RNT",
     "VEH": "IN",
