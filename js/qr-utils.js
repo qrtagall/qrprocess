@@ -2173,12 +2173,43 @@ let videoTrack = null;
 let qrScanOnDecodedCallback = null;
 
 
+const HTML5_QRCODE_SRC = "https://cdn.jsdelivr.net/npm/html5-qrcode/html5-qrcode.min.js";
+let html5QrcodeLoadPromise = null;
+
+/** Camera scanner library is large; load it only when a scan modal opens. */
+function ensureHtml5Qrcode() {
+    if (typeof Html5Qrcode === "function") return Promise.resolve();
+    if (html5QrcodeLoadPromise) return html5QrcodeLoadPromise;
+    html5QrcodeLoadPromise = new Promise(function (resolve, reject) {
+        const script = document.createElement("script");
+        script.src = HTML5_QRCODE_SRC;
+        script.async = true;
+        script.onload = function () { resolve(); };
+        script.onerror = function () {
+            html5QrcodeLoadPromise = null;
+            reject(new Error("QR scanner failed to load"));
+        };
+        document.head.appendChild(script);
+    });
+    return html5QrcodeLoadPromise;
+}
+
 function openQRScanModal(targetInputId, isExpectingExist, onDecoded) {
     qrScanOnDecodedCallback = typeof onDecoded === "function" ? onDecoded : null;
     const modal = document.getElementById("qrScanModal");
     currentQRScanTargetInput = document.getElementById(targetInputId);
     modal.style.display = "flex";
 
+    ensureHtml5Qrcode().then(function () {
+        startQrScanner(targetInputId, isExpectingExist);
+    }).catch(function (err) {
+        alert("❌ Failed to load QR scanner: " + err);
+        modal.style.display = "none";
+    });
+}
+
+function startQrScanner(targetInputId, isExpectingExist) {
+    const modal = document.getElementById("qrScanModal");
     qrScannerInstance = new Html5Qrcode("qrScanner");
     qrScannerInstance.start(
         { facingMode: "environment" },

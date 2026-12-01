@@ -154,9 +154,11 @@ async function resumeAfterVerifyFailDelete(id) {
  */
 async function initQRTagAll() {
 
-    if (typeof ensureQrCellsReady === "function") {
-        await ensureQrCellsReady();
-    }
+    // Cell routing and the verify iframe are independent. Start both immediately
+    // so the signature check does not wait on cells.json, and the asset fetch
+    // does not wait on the signature check.
+    const cellsReady =
+        typeof ensureQrCellsReady === "function" ? ensureQrCellsReady() : Promise.resolve();
 
     const id = getQueryParam("id");
     const resultDiv = document.getElementById("result");
@@ -198,11 +200,18 @@ async function initQRTagAll() {
     }
 */
 
-    // ✅ Load via proxy iframe
-    await loadProxyIframe();
+    const proxyReady = loadProxyIframe();
+    const verifyPromise = proxyReady.then(function () {
+        return Verifyidx(id);
+    });
+    const countThisView = !window.__qrViewCounted;
+    window.__qrViewCounted = true;
+    const dataPromise = cellsReady.then(function () {
+        return fetchAllRemoteSheets(id, { countView: countThisView });
+    });
 
     try {
-        const result = await Verifyidx(id);
+        const result = await verifyPromise;
         if (result === "VALID") {
             localStorage.setItem(cacheKey, "VALID");
             if (typeof rememberActiveQrCell === "function") {
@@ -211,7 +220,8 @@ async function initQRTagAll() {
             if (typeof setInlineSpinnerMessage === "function") {
                 setInlineSpinnerMessage("Fetching asset info…", "fetch");
             }
-            await loadAndRenderAsset(id);
+            const remoteList = await dataPromise;
+            await loadAndRenderAsset(id, remoteList);
         } else {
             throw new Error("INVALID");
         }
@@ -228,7 +238,7 @@ async function initQRTagAll() {
 
 
 //CMEDITY
-async function loadAndRenderAsset(id) {
+async function loadAndRenderAsset(id, prefetchedRemoteList) {
 
     const popup = document.getElementById("popup");
     const mainContent = document.getElementById("mainContent");
@@ -248,7 +258,7 @@ async function loadAndRenderAsset(id) {
         setInlineSpinnerMessage("Fetching asset info…", "fetch");
 
 
-        await renderAssetPanel(id);
+        await renderAssetPanel(id, prefetchedRemoteList);
 
        // popup.style.display = "none";
        // spinner.style.display = "none";
@@ -279,7 +289,7 @@ async function loadAndRenderAsset(id) {
 
 
 //CMEDITY
-async function renderAssetPanel(id) {
+async function renderAssetPanel(id, prefetchedRemoteList) {
 
     const popup = document.getElementById("popup");
     const mainContent = document.getElementById("mainContent");
@@ -296,9 +306,15 @@ async function renderAssetPanel(id) {
 
 
     // Count one view per page load (server skips owner). Re-renders after save don't recount.
-    const countThisView = !window.__qrViewCounted;
-    window.__qrViewCounted = true;
-    let remoteList = await fetchAllRemoteSheets(id, { countView: countThisView });
+    // initQRTagAll may already have started this fetch in parallel with signature verify.
+    let remoteList;
+    if (Array.isArray(prefetchedRemoteList)) {
+        remoteList = prefetchedRemoteList;
+    } else {
+        const countThisView = !window.__qrViewCounted;
+        window.__qrViewCounted = true;
+        remoteList = await fetchAllRemoteSheets(id, { countView: countThisView });
+    }
 
     if ((remoteList?.length || 0) === 0 && getQueryParam("claimed") === "1") {
         console.log("⏳ claimed=1 but no data yet — polling master registry…");
