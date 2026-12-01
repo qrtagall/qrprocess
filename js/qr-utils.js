@@ -968,6 +968,75 @@ function setInlineSpinnerMessage(message, phase) {
     applySpinnerPhaseColor(phase || "default", block || document);
 }
 
+/**
+ * Heuristic progress while MultiSheet ?id= is in flight.
+ * Server returns all Remote_Link sheets in one response, so steps are timed
+ * (and capped by a prior visit's link count when known).
+ */
+let __assetFetchProgressTimer = null;
+let __assetFetchProgressStep = 0;
+
+function assetLinkHintStorageKey(id) {
+    return `qr_link_hint_${String(id || "").trim()}`;
+}
+
+function getCachedAssetLinkHint(id) {
+    try {
+        const n = parseInt(localStorage.getItem(assetLinkHintStorageKey(id)) || "", 10);
+        return n > 0 && n < 40 ? n : 0;
+    } catch (_) {
+        return 0;
+    }
+}
+
+function rememberAssetLinkHint(id, count) {
+    const n = Number(count) || 0;
+    if (!id || n <= 0) return;
+    try {
+        localStorage.setItem(assetLinkHintStorageKey(id), String(n));
+    } catch (_) {
+        /* ignore quota / private mode */
+    }
+}
+
+function stopAssetFetchProgress() {
+    if (__assetFetchProgressTimer) {
+        clearInterval(__assetFetchProgressTimer);
+        __assetFetchProgressTimer = null;
+    }
+    __assetFetchProgressStep = 0;
+}
+
+function startAssetFetchProgress(id) {
+    stopAssetFetchProgress();
+    const hint = typeof getCachedAssetLinkHint === "function" ? getCachedAssetLinkHint(id) : 0;
+    const maxUnknownSteps = 8;
+
+    if (hint > 1) {
+        setInlineSpinnerMessage(`Fetching asset 1 of ${hint}…`, "fetch");
+    } else {
+        setInlineSpinnerMessage("Fetching asset info…", "fetch");
+    }
+
+    __assetFetchProgressTimer = setInterval(() => {
+        __assetFetchProgressStep += 1;
+        const step = __assetFetchProgressStep;
+        if (hint > 1) {
+            if (step < hint) {
+                setInlineSpinnerMessage(`Fetching asset ${step + 1} of ${hint}…`, "fetch");
+            } else {
+                setInlineSpinnerMessage(`Finishing ${hint} linked sheets…`, "fetch");
+            }
+            return;
+        }
+        if (step <= maxUnknownSteps) {
+            setInlineSpinnerMessage(`Fetching asset ${step} info…`, "fetch");
+        } else {
+            setInlineSpinnerMessage("Still loading linked sheets…", "fetch");
+        }
+    }, 1600);
+}
+
 
 /*
 function getQrIdByLinkId(linkId) {

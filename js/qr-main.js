@@ -217,15 +217,30 @@ async function initQRTagAll() {
             if (typeof rememberActiveQrCell === "function") {
                 rememberActiveQrCell(id);
             }
-            if (typeof setInlineSpinnerMessage === "function") {
+            if (typeof startAssetFetchProgress === "function") {
+                startAssetFetchProgress(id);
+            } else if (typeof setInlineSpinnerMessage === "function") {
                 setInlineSpinnerMessage("Fetching asset info…", "fetch");
             }
-            const remoteList = await dataPromise;
+            let remoteList;
+            try {
+                remoteList = await dataPromise;
+            } finally {
+                if (typeof stopAssetFetchProgress === "function") {
+                    stopAssetFetchProgress();
+                }
+            }
+            if (typeof rememberAssetLinkHint === "function") {
+                rememberAssetLinkHint(id, remoteList?.length || 0);
+            }
             await loadAndRenderAsset(id, remoteList);
         } else {
             throw new Error("INVALID");
         }
     } catch (err) {
+        if (typeof stopAssetFetchProgress === "function") {
+            stopAssetFetchProgress();
+        }
         await handleVerifyFailure(id);
         console.log("Error>>>>>", err);
     }
@@ -255,10 +270,19 @@ async function loadAndRenderAsset(id, prefetchedRemoteList) {
 
         injectQRBlock(id);      //show QR Panel
 
-        setInlineSpinnerMessage("Fetching asset info…", "fetch");
+        if (!Array.isArray(prefetchedRemoteList) && typeof startAssetFetchProgress === "function") {
+            startAssetFetchProgress(id);
+        } else {
+            setInlineSpinnerMessage("Fetching asset info…", "fetch");
+        }
 
-
-        await renderAssetPanel(id, prefetchedRemoteList);
+        try {
+            await renderAssetPanel(id, prefetchedRemoteList);
+        } finally {
+            if (typeof stopAssetFetchProgress === "function") {
+                stopAssetFetchProgress();
+            }
+        }
 
        // popup.style.display = "none";
        // spinner.style.display = "none";
@@ -314,6 +338,10 @@ async function renderAssetPanel(id, prefetchedRemoteList) {
         const countThisView = !window.__qrViewCounted;
         window.__qrViewCounted = true;
         remoteList = await fetchAllRemoteSheets(id, { countView: countThisView });
+    }
+
+    if (typeof rememberAssetLinkHint === "function") {
+        rememberAssetLinkHint(id, remoteList?.length || 0);
     }
 
     if ((remoteList?.length || 0) === 0 && getQueryParam("claimed") === "1") {
