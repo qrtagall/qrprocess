@@ -61,7 +61,12 @@ function ensureQrLangTab() {
     tab.hidden = true;
     tab.innerHTML =
         '<button type="button" class="qr-lang-btn" id="qrLangBtn" aria-haspopup="listbox" aria-expanded="false">' +
-        '<span class="qr-lang-globe" aria-hidden="true">🌐</span>' +
+        '<span class="qr-lang-globe" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">' +
+        '<circle cx="12" cy="12" r="9"></circle>' +
+        '<path d="M3 12h18"></path>' +
+        '<path d="M12 3c2.6 2.8 3.9 5.8 3.9 9s-1.3 6.2-3.9 9c-2.6-2.8-3.9-5.8-3.9-9S9.4 5.8 12 3z"></path>' +
+        "</svg></span>" +
         '<span class="qr-lang-current" id="qrLangCurrent">English</span>' +
         "</button>" +
         '<div class="qr-lang-menu" id="qrLangMenu" role="listbox"></div>';
@@ -127,6 +132,13 @@ const qrLangOriginalText = new WeakMap();
 const qrLangTranslateCache = {};
 let qrLangTranslating = false;
 let qrLangTranslateQueued = false;
+
+function setQrLangBusy(busy) {
+    const tab = document.getElementById("qrLangTab");
+    const btn = document.getElementById("qrLangBtn");
+    if (tab) tab.classList.toggle("is-busy", !!busy);
+    if (btn) btn.setAttribute("aria-busy", busy ? "true" : "false");
+}
 
 function qrLangShouldSkipNode(node) {
     const parent = node && node.parentElement;
@@ -204,16 +216,22 @@ async function translateQrPageContent() {
         document.getElementById("assetLinks"),
         document.getElementById("mainContent"),
     ].filter(Boolean);
-    if (!roots.length) return;
+    if (!roots.length) {
+        if (!qrLangTranslateQueued) setQrLangBusy(false);
+        return;
+    }
     if (qrLangCurrent === "en" || !qrLangCurrent) {
         roots.forEach((root) => restoreQrLangOriginals(root));
+        setQrLangBusy(false);
         return;
     }
     if (qrLangTranslating) {
         qrLangTranslateQueued = true;
+        setQrLangBusy(true);
         return;
     }
     qrLangTranslating = true;
+    setQrLangBusy(true);
     const lang = qrLangCurrent;
     try {
         const nodes = [];
@@ -251,6 +269,8 @@ async function translateQrPageContent() {
         if (qrLangTranslateQueued) {
             qrLangTranslateQueued = false;
             translateQrPageContent();
+        } else if (qrLangCurrent === lang || qrLangCurrent === "en" || !qrLangCurrent) {
+            setQrLangBusy(false);
         }
     }
 }
@@ -268,6 +288,8 @@ function bindQrLangContentObserver() {
 
 async function applyQrPageChrome() {
     document.documentElement.lang = qrLangCurrent || "en";
+    if (qrLangCurrent && qrLangCurrent !== "en") setQrLangBusy(true);
+    else setQrLangBusy(false);
     const tagline = document.getElementById("taglineText");
     if (tagline) {
         const local = qrLangText("tagline", "Tag it. Own it. Share it.");

@@ -72,6 +72,21 @@
             cursor: pointer;
         }
 
+        .qr-lang-globe {
+            display: inline-flex;
+            color: var(--qr-theme, #005aab);
+            line-height: 0;
+        }
+
+        .qr-lang-tab.is-busy .qr-lang-globe {
+            color: #e07a00;
+            animation: qr-lang-globe-spin 0.9s linear infinite;
+        }
+
+        @keyframes qr-lang-globe-spin {
+            to { transform: rotate(360deg); }
+        }
+
         .qr-lang-menu {
             display: none;
             margin-top: 6px;
