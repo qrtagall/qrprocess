@@ -437,6 +437,10 @@
             border: 1px solid #ccc;
             border-radius: 6px;
             box-sizing: border-box;
+            max-height: 75vh;
+            max-height: 75dvh;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         .artifact-block:last-child {
