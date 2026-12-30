@@ -879,7 +879,8 @@ function renderMultipleRemoteBlocks(remoteList) {
 
             if (!editMode || (editMode && artifactOwner)) {
                 headerBlock.style.cursor = "pointer";
-                headerBlock.onclick = () => {
+                headerBlock.onclick = (ev) => {
+                    if (!qrTitleClickShouldToggle(ev)) return;
                     if (!headerBlock.classList.contains("asset-banner")) {
                         headerBlock.classList.add("asset-banner");
                     }
@@ -1116,7 +1117,8 @@ function renderMultipleRemoteBlocks_old(remoteList) {
                 headerBlock.style.cursor = "pointer";
 
 
-                headerBlock.onclick = () => {
+                headerBlock.onclick = (ev) => {
+                    if (!qrTitleClickShouldToggle(ev)) return;
 
                     if (!headerBlock.classList.contains("asset-banner")) {
                         headerBlock.classList.add("asset-banner");
@@ -1233,14 +1235,31 @@ function escapeHtml(unsafe) {
         .replace(/'/g, "&#039;");
 }
 
-/** Whole-field HTML title: [html]…[/html] or <html>…</html>. Other titles stay plain text. */
+/** Drop a pasted document shell so titles can use <details> and other block tags. */
+function unwrapHtmlDocumentShell(html) {
+    let s = String(html ?? "").trim();
+    s = s.replace(/<!DOCTYPE[^>]*>/gi, "").trim();
+    s = s.replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, "").trim();
+    const body = s.match(/^<body\b[^>]*>([\s\S]*)<\/body\s*>$/i);
+    if (body) return body[1].trim();
+    return s;
+}
+
+/** Whole-field HTML title: [html]…[/html] or <html>…</html>, including <html lang="en">. */
 function unwrapHtmlTitle(raw) {
     const s = String(raw ?? "").trim();
     const bracket = s.match(/^\[html\]([\s\S]*)\[\/html\]$/i);
-    if (bracket) return { html: true, content: bracket[1] };
-    const tag = s.match(/^<html>([\s\S]*)<\/html>$/i);
-    if (tag) return { html: true, content: tag[1] };
+    if (bracket) return { html: true, content: unwrapHtmlDocumentShell(bracket[1]) };
+    const tag = s.match(/^<html\b[^>]*>([\s\S]*)<\/html\s*>$/i);
+    if (tag) return { html: true, content: unwrapHtmlDocumentShell(tag[1]) };
     return { html: false, content: s };
+}
+
+/** Clicks on HTML inside a banner title should not also expand or collapse the link. */
+function qrTitleClickShouldToggle(ev) {
+    const target = ev && ev.target;
+    if (!target || typeof target.closest !== "function") return true;
+    return !target.closest("details, summary, a, button, input, textarea, select, label");
 }
 
 /** Visible title text, with an HTML wrapper and tags removed. Used for length and icon checks. */
@@ -1272,7 +1291,7 @@ function renderQrTitleHtml(raw) {
         typeof sanitizeOwnerHtml === "function"
             ? sanitizeOwnerHtml(unwrapped.content)
             : escapeHtml(unwrapped.content);
-    return safe ? `<span class="qrt-html-title">${safe}</span>` : "";
+    return safe ? `<div class="qrt-html-title">${safe}</div>` : "";
 }
 
 /**
@@ -1407,12 +1426,12 @@ function splitTextByHtmlBlocks(text) {
 
     const wholeBracket = trimmed.match(/^\[HTML\]([\s\S]*)\[\/HTML\]$/i);
     if (wholeBracket) {
-        return [{ type: "html", content: wholeBracket[1] }];
+        return [{ type: "html", content: unwrapHtmlDocumentShell(wholeBracket[1]) }];
     }
 
-    const wholeTag = trimmed.match(/^<html>([\s\S]*)<\/html>$/i);
+    const wholeTag = trimmed.match(/^<html\b[^>]*>([\s\S]*)<\/html\s*>$/i);
     if (wholeTag) {
-        return [{ type: "html", content: wholeTag[1] }];
+        return [{ type: "html", content: unwrapHtmlDocumentShell(wholeTag[1]) }];
     }
 
     const parts = [];
@@ -1965,7 +1984,7 @@ function editDescription(linkId = null, currentText = "") {
                 "<code>&lt;COL:X&gt;</code> <code>&lt;EXPAND&gt;</code> " +
                 "<code>&lt;EXPAND=DISABLE&gt;</code> <code>&lt;EXPAND=AUTH=code&gt;</code> " +
                 "(code max 8 ASCII) <code>&lt;BALOON:text&gt;</code> <code>&lt;ANIMATE&gt;</code><br>" +
-                "HTML title: wrap it as <code>[html]…[/html]</code>. Banner tags can stay outside that wrapper.";
+                "HTML title: wrap it as <code>[html]…[/html]</code> or <code>&lt;html&gt;…&lt;/html&gt;</code>. Banner tags can stay outside that wrapper.";
         }
     } else {
         input.value = String(
@@ -1979,7 +1998,7 @@ function editDescription(linkId = null, currentText = "") {
         if (hintEl) {
             hintEl.innerHTML =
                 "💡 <strong>Page description</strong> — shown at the top of this QR page only.<br>" +
-                "Saved in the master registry (<code>Page_Description</code>). Plain text, or HTML inside <code>[html]…[/html]</code>. Leave blank to hide the heading.<br>" +
+                "Saved in the master registry (<code>Page_Description</code>). Plain text, or HTML inside <code>[html]…[/html]</code> or <code>&lt;html&gt;…&lt;/html&gt;</code>. Leave blank to hide the heading.<br>" +
                 "<strong>Slide images</strong> (optional, max 5) — stored in <code>SlideImages/</code> under your QR folder; registry column <code>Slide_Images</code> (pipe-separated links).<br>" +
                 "Banner descriptions (A, B, …) are separate — use ✏️ on a link banner to edit B2.";
         }
