@@ -437,10 +437,42 @@
             border: 1px solid #ccc;
             border-radius: 6px;
             box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
             max-height: 75vh;
             max-height: 75dvh;
+            overflow: hidden;
+        }
+
+        .artifact-block > div:not(.artifact-overlay):not(.qrt-artifact-action-host) {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        .artifact-block .qrt-text-artifact {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .artifact-block .artifact-block-title,
+        .artifact-block .qrt-text-header {
+            flex: 0 0 auto;
+        }
+
+        .artifact-block-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
             overflow: auto;
             -webkit-overflow-scrolling: touch;
+        }
+
+        .artifact-block > .qrt-artifact-action-host {
+            flex: 0 0 auto;
         }
 
         .artifact-block:last-child {

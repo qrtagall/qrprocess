@@ -4091,10 +4091,12 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
         }
         if (isEditable && editMode) {
             const actionBar = document.createElement("div");
+            actionBar.className = "qrt-artifact-action-host";
             actionBar.innerHTML = getArtifactActionBarMarkup(index, { linkId, typeUpper });
             wrapper.appendChild(actionBar);
         }
         applyArtifactBlockTone(wrapper, mainBlock, isArticatOener);
+        ensureArtifactCardScroll(wrapper);
         return wrapper;
     }
 
@@ -4123,10 +4125,12 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
         }
         if (isEditable && editMode) {
             const actionBar = document.createElement("div");
+            actionBar.className = "qrt-artifact-action-host";
             actionBar.innerHTML = getArtifactActionBarMarkup(index, { linkId, typeUpper });
             wrapper.appendChild(actionBar);
         }
         applyArtifactBlockTone(wrapper, mainBlock, isArticatOener);
+        ensureArtifactCardScroll(wrapper);
         return wrapper;
     }
 
@@ -4181,6 +4185,7 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
             const temp = document.createElement("div");
             temp.innerHTML = html;
             wrapper.appendChild(temp);
+            ensureArtifactCardScroll(wrapper);
         });
 
 
@@ -4192,6 +4197,7 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
 
     if (isEditable && editMode) {
         const actionBar = document.createElement("div");
+        actionBar.className = "qrt-artifact-action-host";
         actionBar.innerHTML = getArtifactActionBarMarkup(index, {
             linkId,
             typeUpper,
@@ -4200,5 +4206,97 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
     }
 
     applyArtifactBlockTone(wrapper, mainBlock, isArticatOener);
+    ensureArtifactCardScroll(wrapper);
     return wrapper;
+}
+
+function artifactNodeHasFollowingContent(node) {
+    let next = node ? node.nextSibling : null;
+    while (next) {
+        if (next.nodeType === 1) return true;
+        if (next.nodeType === 3 && String(next.textContent || "").trim()) return true;
+        next = next.nextSibling;
+    }
+    return false;
+}
+
+function findArtifactCardHeader(block) {
+    const marked = block.querySelector(".artifact-block-title, .qrt-text-header");
+    if (marked && !marked.closest(".artifact-block-scroll")) return marked;
+
+    const paragraphs = block.querySelectorAll("p");
+    for (const p of paragraphs) {
+        if (p.closest(".artifact-block-scroll") || p.closest(".artifact-overlay")) continue;
+        const titled = p.querySelector(".qrt-serial-pill") || p.querySelector("b");
+        if (titled && artifactNodeHasFollowingContent(p)) return p;
+    }
+
+    const bolds = block.querySelectorAll("b");
+    for (const bold of bolds) {
+        if (bold.closest(".artifact-block-scroll") || bold.closest("p")) continue;
+        if (artifactNodeHasFollowingContent(bold)) return bold;
+    }
+    return null;
+}
+
+function moveNodesAfterHeaderIntoScroll(header) {
+    const parent = header.parentElement;
+    if (!parent) return;
+    let scroll = null;
+    for (const child of parent.children) {
+        if (child.classList.contains("artifact-block-scroll")) {
+            scroll = child;
+            break;
+        }
+    }
+    if (!scroll) {
+        scroll = document.createElement("div");
+        scroll.className = "artifact-block-scroll";
+    }
+
+    const moving = [];
+    let node = header.nextSibling;
+    while (node) {
+        const next = node.nextSibling;
+        if (node !== scroll) moving.push(node);
+        node = next;
+    }
+    moving.forEach((item) => scroll.appendChild(item));
+    if (header.nextSibling !== scroll) parent.insertBefore(scroll, header.nextSibling);
+    header.classList.add("artifact-block-title");
+}
+
+function ensureArtifactCardScroll(block) {
+    if (!block || block.classList.contains("qrt-artifact-add-slot")) return;
+
+    const header = findArtifactCardHeader(block);
+    if (header) {
+        moveNodesAfterHeaderIntoScroll(header);
+        return;
+    }
+
+    const bodyNodes = [...block.childNodes].filter((node) => {
+        if (node.nodeType === 3) return String(node.textContent || "").trim();
+        if (node.nodeType !== 1) return false;
+        return !node.classList.contains("artifact-overlay")
+            && !node.classList.contains("qrt-artifact-action-host")
+            && !node.classList.contains("artifact-block-scroll");
+    });
+    if (!bodyNodes.length) return;
+
+    let scroll = null;
+    for (const child of block.children) {
+        if (child.classList.contains("artifact-block-scroll")) {
+            scroll = child;
+            break;
+        }
+    }
+    if (!scroll) {
+        scroll = document.createElement("div");
+        scroll.className = "artifact-block-scroll";
+        const actionHost = block.querySelector(":scope > .qrt-artifact-action-host");
+        if (actionHost) block.insertBefore(scroll, actionHost);
+        else block.appendChild(scroll);
+    }
+    bodyNodes.forEach((node) => scroll.appendChild(node));
 }
