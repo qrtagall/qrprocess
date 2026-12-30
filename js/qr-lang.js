@@ -123,10 +123,161 @@ function qrLangText(key, fallback) {
     return pack[key] || english;
 }
 
-function applyQrPageChrome() {
+const qrLangOriginalText = new WeakMap();
+const qrLangTranslateCache = {};
+let qrLangTranslating = false;
+let qrLangTranslateQueued = false;
+
+function qrLangShouldSkipNode(node) {
+    const parent = node && node.parentElement;
+    if (!parent) return true;
+    if (parent.closest("#qrLangTab, .qrt-serial-pill, script, style, textarea, input, select, noscript")) return true;
+    const text = String(node.nodeValue || "").replace(/\s+/g, " ").trim();
+    if (!text) return true;
+    if (!/[A-Za-z\u00C0-\u024F\u0900-\u0D7F]/.test(text)) return true;
+    if (/^https?:\/\//i.test(text)) return true;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return true;
+    if (/^[A-Z][A-Z0-9]{1,11}_\d{8,}/.test(text)) return true;
+    return false;
+}
+
+function qrLangCacheKey(lang, text) {
+    return lang + "\n" + text;
+}
+
+async function translateQrText(text, lang) {
+    const source = String(text || "");
+    if (!source.trim() || !lang || lang === "en") return source;
+    const key = qrLangCacheKey(lang, source);
+    if (qrLangTranslateCache[key]) return qrLangTranslateCache[key];
+    try {
+        const stored = sessionStorage.getItem("qrt_tr_" + key);
+        if (stored) {
+            qrLangTranslateCache[key] = stored;
+            return stored;
+        }
+    } catch (e) {
+        /* ignore */
+    }
+    const url =
+        "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+        encodeURIComponent(lang) +
+        "&dt=t&q=" +
+        encodeURIComponent(source);
+    const res = await fetch(url);
+    if (!res.ok) return source;
+    const data = await res.json();
+    const translated = Array.isArray(data && data[0])
+        ? data[0].map((part) => (part && part[0]) || "").join("")
+        : "";
+    const out = translated.trim() ? translated : source;
+    qrLangTranslateCache[key] = out;
+    try {
+        sessionStorage.setItem("qrt_tr_" + key, out);
+    } catch (e) {
+        /* ignore */
+    }
+    return out;
+}
+
+function collectQrLangTextNodes(root) {
+    const nodes = [];
+    if (!root) return nodes;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node) {
+        if (!qrLangShouldSkipNode(node)) nodes.push(node);
+        node = walker.nextNode();
+    }
+    return nodes;
+}
+
+function restoreQrLangOriginals(root) {
+    collectQrLangTextNodes(root).forEach((node) => {
+        if (qrLangOriginalText.has(node)) node.nodeValue = qrLangOriginalText.get(node);
+    });
+}
+
+async function translateQrPageContent() {
+    const roots = [
+        document.getElementById("assetTitle"),
+        document.getElementById("assetLinks"),
+        document.getElementById("mainContent"),
+    ].filter(Boolean);
+    if (!roots.length) return;
+    if (qrLangCurrent === "en" || !qrLangCurrent) {
+        roots.forEach((root) => restoreQrLangOriginals(root));
+        return;
+    }
+    if (qrLangTranslating) {
+        qrLangTranslateQueued = true;
+        return;
+    }
+    qrLangTranslating = true;
+    const lang = qrLangCurrent;
+    try {
+        const nodes = [];
+        roots.forEach((root) => {
+            collectQrLangTextNodes(root).forEach((node) => nodes.push(node));
+        });
+        const unique = [];
+        nodes.forEach((node) => {
+            if (!qrLangOriginalText.has(node)) qrLangOriginalText.set(node, node.nodeValue);
+            const original = qrLangOriginalText.get(node);
+            const trimmed = String(original || "").trim();
+            if (trimmed && !unique.includes(trimmed)) unique.push(trimmed);
+        });
+        const translated = {};
+        for (let i = 0; i < unique.length; i += 4) {
+            if (qrLangCurrent !== lang) return;
+            const slice = unique.slice(i, i + 4);
+            const results = await Promise.all(slice.map((text) => translateQrText(text, lang)));
+            slice.forEach((text, idx) => {
+                translated[text] = results[idx];
+            });
+        }
+        if (qrLangCurrent !== lang) return;
+        nodes.forEach((node) => {
+            const original = qrLangOriginalText.get(node) || node.nodeValue;
+            const trimmed = String(original || "").trim();
+            const next = translated[trimmed];
+            if (!next) return;
+            node.nodeValue = String(original).replace(trimmed, next);
+        });
+    } catch (e) {
+        console.warn("translateQrPageContent:", e);
+    } finally {
+        qrLangTranslating = false;
+        if (qrLangTranslateQueued) {
+            qrLangTranslateQueued = false;
+            translateQrPageContent();
+        }
+    }
+}
+
+function bindQrLangContentObserver() {
+    if (window.__qrLangContentObserver) return;
+    const host = document.getElementById("mainContent") || document.body;
+    window.__qrLangContentObserver = new MutationObserver(() => {
+        if (!qrLangCurrent || qrLangCurrent === "en") return;
+        clearTimeout(window.__qrLangTranslateTimer);
+        window.__qrLangTranslateTimer = setTimeout(() => translateQrPageContent(), 250);
+    });
+    window.__qrLangContentObserver.observe(host, { childList: true, subtree: true });
+}
+
+async function applyQrPageChrome() {
     document.documentElement.lang = qrLangCurrent || "en";
     const tagline = document.getElementById("taglineText");
-    if (tagline) tagline.textContent = "  " + qrLangText("tagline", "Tag it. Own it. Share it.");
+    if (tagline) {
+        const local = qrLangText("tagline", "Tag it. Own it. Share it.");
+        const english = (qrLangCopy.en && qrLangCopy.en.tagline) || "Tag it. Own it. Share it.";
+        const shown =
+            qrLangCurrent !== "en" && local === english
+                ? await translateQrText(english, qrLangCurrent)
+                : local;
+        tagline.textContent = "  " + shown;
+    }
     document.querySelectorAll(".qrt-artifact-btn-label").forEach((label) => {
         if (label.textContent.trim() === "Edit Description" || label.dataset.i18nKey === "editDescription") {
             label.dataset.i18nKey = "editDescription";
@@ -136,6 +287,8 @@ function applyQrPageChrome() {
     const tab = document.getElementById("qrLangTab");
     if (tab) tab.setAttribute("aria-label", qrLangText("language", "Language"));
     renderQrLangMenu();
+    bindQrLangContentObserver();
+    translateQrPageContent();
 }
 
 function setQrPageLanguage(code) {
