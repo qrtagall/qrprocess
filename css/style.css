@@ -535,7 +535,7 @@
             max-width: 720px;
             margin: 6px auto;
             box-sizing: border-box;
-            padding: 8px 10px;
+            padding: 8px 48px 8px 10px;
             border: 1px solid #aaa;
             border-radius: 8px;
             background-color: #fff8e1; /* light yellow */
@@ -663,19 +663,50 @@
             text-align: center;
         }
 
-        /* Toggle arrow icon */
-        .asset-banner::after {
-            content: '▶';
+        /* Decorative collapse mark. The whole banner stays the click target. */
+        .asset-banner::before {
+            content: "";
             position: absolute;
-            right: 16px;
+            right: 12px;
             top: 50%;
-            transform: translateY(-50%);
-            font-size: 16px;
-            transition: transform 0.2s ease;
+            width: 28px;
+            height: 28px;
+            margin-top: -14px;
+            border: 1px solid var(--qr-theme-border, #cadccd);
+            border-radius: 50%;
+            background: #fff;
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+
+        .asset-banner:hover::before {
+            background: var(--qr-theme-surface, #e6f1e6);
+        }
+
+        .asset-banner::after {
+            content: "";
+            position: absolute;
+            right: 22px;
+            top: 50%;
+            width: 8px;
+            height: 8px;
+            margin-top: -6px;
+            border: solid var(--qr-theme, #184b39);
+            border-width: 0 2px 2px 0;
+            box-sizing: border-box;
+            transform: rotate(45deg);
+            pointer-events: none;
         }
 
         .asset-banner.active::after {
-            content: '▼';
+            margin-top: -2px;
+            transform: rotate(225deg);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .asset-banner::after {
+                transition: transform 180ms ease, margin-top 180ms ease;
+            }
         }
 
         /* Expand/collapse target area */
@@ -3324,7 +3355,18 @@ body.qrt-page-themed .qrt-email-artifact-btn--message {
 
     .asset-banner {
         margin: 5px auto;
-        padding: 7px 8px;
+        padding: 7px 42px 7px 8px;
+    }
+
+    .asset-banner::before {
+        right: 8px;
+        width: 24px;
+        height: 24px;
+        margin-top: -12px;
+    }
+
+    .asset-banner::after {
+        right: 16px;
     }
 
     .asset-banner.active + .remote-content {
