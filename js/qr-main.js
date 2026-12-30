@@ -444,7 +444,9 @@ function renderPageTitleSection(id) {
             : { cleanText: rawPageDesc };
     const pageDescDisplay = (parsedPageDesc.cleanText || "").trim();
     const pageDescHtml = pageDescDisplay
-        ? escapeHtml(pageDescDisplay).replace(/\r?\n/g, "<br>")
+        ? (typeof renderQrTitleHtml === "function"
+            ? renderQrTitleHtml(pageDescDisplay)
+            : escapeHtml(pageDescDisplay).replace(/\r?\n/g, "<br>"))
         : "";
 
     const showPageEdit =
@@ -473,7 +475,9 @@ function createAssetBlock(asset, index, isArtifactOwner) {
     wrapper.style.backgroundColor = visibility === "NOVIEW" ? "#f9f9f9" : "white";
 
     const titleElem = document.createElement("p");
-    titleElem.innerHTML = `<b>${index + 1}. ${title}</b>`;
+    titleElem.innerHTML = `<b>${index + 1}. ${
+        typeof renderQrTitleHtml === "function" ? renderQrTitleHtml(title) : title
+    }</b>`;
     titleElem.style.marginBottom = "5px";
     wrapper.appendChild(titleElem);
 

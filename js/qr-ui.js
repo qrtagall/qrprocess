@@ -499,7 +499,7 @@ async function renderInfoBlock(data) {
         }
 
         if (visibility === "NOVIEW" && !isOwner) {
-            html += `<p>${artifactSerialMarkup("A", displaySerial, null)}<b>${title}</b> <span style="color:gray;">(🔒 No view permission)</span></p>`;
+            html += `<p>${artifactSerialMarkup("A", displaySerial, null)}<b>${renderQrTitleHtml(title)}</b> <span style="color:gray;">(🔒 No view permission)</span></p>`;
         } else if (type === "TEXT") {
             html += buildTextArtifactInnerHtml({
                 title,
@@ -509,18 +509,18 @@ async function renderInfoBlock(data) {
                 visibilityIcon,
             });
         } else if (!url || url.trim() === "" || url.toLowerCase() === "not available") {
-            html += `<p>${serialMark}<b>${title}</b> <span style="color:gray;">(🔗 Link not available)</span></p>`;
+            html += `<p>${serialMark}<b>${renderQrTitleHtml(title)}</b> <span style="color:gray;">(🔗 Link not available)</span></p>`;
         } else if (type.includes("FILE") && /drive\.google\.com/.test(url)) {
             const match = url.match(/\/d\/([^/]+)/);
             const fileId = match ? match[1] : null;
             if (fileId && typeof buildInlineDriveFileHtml === "function") {
-                html += `<p>${serialMark}<b>${title}</b> ${visibilityIcon}</p>${buildInlineDriveFileHtml(fileId)}`;
+                html += `<p>${serialMark}<b>${renderQrTitleHtml(title)}</b> ${visibilityIcon}</p>${buildInlineDriveFileHtml(fileId)}`;
             } else if (fileId) {
                 const view = `https://drive.google.com/file/d/${fileId}/view`;
-                html += `<p>${serialMark}<b>${title}</b> ${visibilityIcon}</p>
+                html += `<p>${serialMark}<b>${renderQrTitleHtml(title)}</b> ${visibilityIcon}</p>
                          <p><a href="${view}" target="_blank" rel="noopener noreferrer">Open in Drive</a></p>`;
             } else {
-                html += `<p>${serialMark}<b>${title}</b>: <a href="${url}" target="_blank">${url}</a></p>`;
+                html += `<p>${serialMark}<b>${renderQrTitleHtml(title)}</b>: <a href="${url}" target="_blank">${url}</a></p>`;
             }
         }
 		
@@ -530,7 +530,7 @@ async function renderInfoBlock(data) {
 				const folderId = match ? match[1] : null;
 
 				html += `
-				  <p>${serialMark}<b>${title}</b> ${visibilityIcon}</p>
+				  <p>${serialMark}<b>${renderQrTitleHtml(title)}</b> ${visibilityIcon}</p>
 				  <div id="thumbnailGallery_${index}">
 					<div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 10px auto;"></div>
 				  </div>
@@ -561,7 +561,7 @@ async function renderInfoBlock(data) {
 		else if (url.startsWith("http")) {
             html += await resolveAndRender(url, displaySerial || index + 1, title);
         } else {
-            html += `<p>${serialMark}<b>${title}</b>: ${url}</p>`;
+            html += `<p>${serialMark}<b>${renderQrTitleHtml(title)}</b>: ${url}</p>`;
         }
 
         if (editMode) {
@@ -677,8 +677,10 @@ async function resolveAndRender(value, i, customTitle = `Link ${i}`) {
 async function resolveAndRender(value, i, customTitle = `Link ${i}`) {
     const isGoogleDrive = /drive\.google\.com/.test(value);
     const isFileLikely = /\.(jpg|jpeg|png|gif|webp|mp4|webm|ogg|pdf)$/i.test(value);
-    const lower = customTitle.toLowerCase();
-    const icon = getIconFromTitle(customTitle);
+    const titlePlain = visibleQrTitleText(customTitle) || String(customTitle || "");
+    const titleHtml = renderQrTitleHtml(customTitle);
+    const lower = titlePlain.toLowerCase();
+    const icon = getIconFromTitle(titlePlain);
     let finalUrl = value;
     let contentType = "";
     let fileCreatedText = null;
@@ -690,7 +692,7 @@ async function resolveAndRender(value, i, customTitle = `Link ${i}`) {
             const res = await fetch(resolveUrl);
             const json = await res.json();
 
-            if (json.error) return `<p>⚠️ Couldn’t load ${customTitle}</p>`;
+            if (json.error) return `<p>⚠️ Couldn’t load ${titleHtml}</p>`;
 
             finalUrl = json.resolvedUrl;
             contentType = json.contentType;
@@ -710,13 +712,13 @@ async function resolveAndRender(value, i, customTitle = `Link ${i}`) {
 
         // 📦 Now render based on contentType
         if (/image|jpg|jpeg|png|gif|webp/.test(contentType)) {
-            return `<div><b>${icon} ${customTitle}</b><br><img src="${finalUrl}" style="max-width:100%;"></div>`;
+            return `<div><b>${icon} ${titleHtml}</b><br><img src="${finalUrl}" style="max-width:100%;"></div>`;
         } else if (/video|mp4|webm|ogg/.test(contentType)) {
-            return `<div><b>${icon} ${customTitle}</b><br><video controls width="100%"><source src="${finalUrl}"></video></div>`;
+            return `<div><b>${icon} ${titleHtml}</b><br><video controls width="100%"><source src="${finalUrl}"></video></div>`;
         } else if (/pdf/.test(contentType)) {
             const encUrl = encodeURIComponent(finalUrl);
             return `
-              <p><b>${icon} ${customTitle}</b></p>
+              <p><b>${icon} ${titleHtml}</b></p>
               <div style="margin-left:10px; margin-bottom: 10px;">
                 <button type="button" onclick="openSmartLinkModal('${encUrl}')" style="color:var(--primary); background:none; border:none; padding:0; font:inherit; cursor:pointer; text-decoration:underline;">📄 Open PDF</button>
               </div>`;
@@ -727,14 +729,14 @@ async function resolveAndRender(value, i, customTitle = `Link ${i}`) {
               <div class="qrt-link-preview-card" style="display:flex; align-items:center; padding:12px; border-radius:10px; margin-bottom:10px;">
                 <img src="https://www.google.com/s2/favicons?domain=${linkHost}&sz=64" alt="favicon" style="width:32px;height:32px;margin-right:10px;">
                 <div style="flex-grow:1;">
-                  <div style="font-size:15px; font-weight:500; color:#333;">${icon} ${customTitle}</div>
+                  <div style="font-size:15px; font-weight:500; color:#333;">${icon} ${titleHtml}</div>
                   <button type="button" onclick="openSmartLinkModal('${encUrl}')" style="font-size:14px; color:var(--primary); background:none; border:none; padding:0; font:inherit; cursor:pointer;">↗️ Visit</button>
                 </div>
               </div>`;
         }
 
     } catch (e) {
-        return `<p>⚠️ Error loading ${customTitle}</p>`;
+        return `<p>⚠️ Error loading ${titleHtml}</p>`;
     }
 }
 
@@ -1231,6 +1233,48 @@ function escapeHtml(unsafe) {
         .replace(/'/g, "&#039;");
 }
 
+/** Whole-field HTML title: [html]…[/html] or <html>…</html>. Other titles stay plain text. */
+function unwrapHtmlTitle(raw) {
+    const s = String(raw ?? "").trim();
+    const bracket = s.match(/^\[html\]([\s\S]*)\[\/html\]$/i);
+    if (bracket) return { html: true, content: bracket[1] };
+    const tag = s.match(/^<html>([\s\S]*)<\/html>$/i);
+    if (tag) return { html: true, content: tag[1] };
+    return { html: false, content: s };
+}
+
+/** Visible title text, with an HTML wrapper and tags removed. Used for length and icon checks. */
+function visibleQrTitleText(raw) {
+    const unwrapped = unwrapHtmlTitle(raw);
+    if (!unwrapped.html) return unwrapped.content;
+    return String(unwrapped.content || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&lt;/gi, "<")
+        .replace(/&gt;/gi, ">")
+        .replace(/&quot;/gi, '"')
+        .replace(/&#039;/gi, "'")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+/**
+ * Render a page heading, banner title, or sub-title.
+ * Plain text is escaped. HTML is used only inside [html]…[/html] and is sanitized.
+ */
+function renderQrTitleHtml(raw) {
+    const unwrapped = unwrapHtmlTitle(raw);
+    if (!unwrapped.html) {
+        return escapeHtml(unwrapped.content).replace(/\r?\n/g, "<br>");
+    }
+    const safe =
+        typeof sanitizeOwnerHtml === "function"
+            ? sanitizeOwnerHtml(unwrapped.content)
+            : escapeHtml(unwrapped.content);
+    return safe ? `<span class="qrt-html-title">${safe}</span>` : "";
+}
+
 /**
  * TEXT artifact layout (Basic Info = title, Local Link = url).
  * a) Empty Local Link → no serial; Basic Info centered.
@@ -1240,8 +1284,8 @@ function buildTextArtifactInnerHtml({ title, url, displaySerial, linkSerial, vis
     const titleTrim = String(title || "").trim();
     const urlTrim = String(url || "").trim();
     const isUrlEmpty = !urlTrim || urlTrim.toLowerCase() === "not available";
-    const isTitleShort = titleTrim.length <= 1;
-    const safeTitle = escapeHtml(titleTrim);
+    const isTitleShort = visibleQrTitleText(titleTrim).length <= 1;
+    const safeTitle = renderQrTitleHtml(titleTrim);
     const formattedText = isUrlEmpty ? "" : formatTextContent(urlTrim);
     const serialPrefix = formatArtifactSerialPillHtml(linkSerial, displaySerial);
 
@@ -1277,7 +1321,7 @@ function textArtifactHidesSerial(title, url) {
     const titleTrim = String(title || "").trim();
     const urlTrim = String(url || "").trim();
     const isUrlEmpty = !urlTrim || urlTrim.toLowerCase() === "not available";
-    return titleTrim.length <= 1 || isUrlEmpty;
+    return visibleQrTitleText(titleTrim).length <= 1 || isUrlEmpty;
 }
 
 function assetCountsVisibleSerial(asset) {
@@ -1920,7 +1964,8 @@ function editDescription(linkId = null, currentText = "") {
                 "Optional tags: <code>&lt;NOID&gt;</code> <code>&lt;NOOWNER&gt;</code> " +
                 "<code>&lt;COL:X&gt;</code> <code>&lt;EXPAND&gt;</code> " +
                 "<code>&lt;EXPAND=DISABLE&gt;</code> <code>&lt;EXPAND=AUTH=code&gt;</code> " +
-                "(code max 8 ASCII) <code>&lt;BALOON:text&gt;</code> <code>&lt;ANIMATE&gt;</code>";
+                "(code max 8 ASCII) <code>&lt;BALOON:text&gt;</code> <code>&lt;ANIMATE&gt;</code><br>" +
+                "HTML title: wrap it as <code>[html]…[/html]</code>. Banner tags can stay outside that wrapper.";
         }
     } else {
         input.value = String(
@@ -1934,7 +1979,7 @@ function editDescription(linkId = null, currentText = "") {
         if (hintEl) {
             hintEl.innerHTML =
                 "💡 <strong>Page description</strong> — shown at the top of this QR page only.<br>" +
-                "Saved in the master registry (<code>Page_Description</code>). Plain text; leave blank to hide the heading.<br>" +
+                "Saved in the master registry (<code>Page_Description</code>). Plain text, or HTML inside <code>[html]…[/html]</code>. Leave blank to hide the heading.<br>" +
                 "<strong>Slide images</strong> (optional, max 5) — stored in <code>SlideImages/</code> under your QR folder; registry column <code>Slide_Images</code> (pipe-separated links).<br>" +
                 "Banner descriptions (A, B, …) are separate — use ✏️ on a link banner to edit B2.";
         }
@@ -3987,7 +4032,7 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
     const mainBlock = document.createElement("div");
 
     if (typeUpper === "CUSTOMEMAIL") {
-        const headerTitle = escapeHtml(title || "Contact");
+        const headerTitle = renderQrTitleHtml(title || "Contact");
         const isNoviewGuest = visibilityUpper === "NOVIEW" && !isArticatOener;
         const sheetRow = Number(asset.sheetRow) || 0;
 
@@ -4035,14 +4080,14 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
     }
 
     if (visibilityUpper === "NOVIEW" && !isArticatOener) {
-        mainBlock.innerHTML = `<p>${serialPrefix}<b>${title}</b> <span style="color:gray;">(🔒 No view permission)</span></p>`;
+        mainBlock.innerHTML = `<p>${serialPrefix}<b>${renderQrTitleHtml(title)}</b> <span style="color:gray;">(🔒 No view permission)</span></p>`;
         wrapper.appendChild(mainBlock);
         applyArtifactBlockTone(wrapper, mainBlock, isArticatOener);
         return wrapper;
     }
 
     if (typeUpper === "MESSAGEEMAIL") {
-        const headerTitle = escapeHtml(title || "Contact");
+        const headerTitle = renderQrTitleHtml(title || "Contact");
         mainBlock.innerHTML = `
             <p>${serialPrefixOrFallback}<b>${headerTitle}</b> ${visibilityIcon}</p>
             <div class="qrt-email-artifact-wrap qrt-message-email-wrap">
@@ -4076,17 +4121,17 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
         });
         wrapper.appendChild(mainBlock);
     } else if (!url || url.trim() === "" || url.toLowerCase() === "not available") {
-        mainBlock.innerHTML = `<p>${serialPrefixOrFallback}<b>${title}</b> <span style="color:gray;">(🔗 Link not available)</span></p>`;
+        mainBlock.innerHTML = `<p>${serialPrefixOrFallback}<b>${renderQrTitleHtml(title)}</b> <span style="color:gray;">(🔗 Link not available)</span></p>`;
         wrapper.appendChild(mainBlock);
     } else if (typeUpper.includes("FILE") && /drive\.google\.com/.test(url)) {
         const match = url.match(/\/d\/([^/]+)/);
         const fileId = match ? match[1] : null;
         if (fileId && typeof buildInlineDriveFileHtml === "function") {
-            mainBlock.innerHTML = `<p>${serialPrefixOrFallback}<b>${title}</b> ${visibilityIcon}</p>${buildInlineDriveFileHtml(fileId)}`;
+            mainBlock.innerHTML = `<p>${serialPrefixOrFallback}<b>${renderQrTitleHtml(title)}</b> ${visibilityIcon}</p>${buildInlineDriveFileHtml(fileId)}`;
             wrapper.appendChild(mainBlock);
         } else if (fileId) {
             const view = `https://drive.google.com/file/d/${fileId}/view`;
-            mainBlock.innerHTML = `<p>${serialPrefixOrFallback}<b>${title}</b> ${visibilityIcon}</p>
+            mainBlock.innerHTML = `<p>${serialPrefixOrFallback}<b>${renderQrTitleHtml(title)}</b> ${visibilityIcon}</p>
                 <p><a href="${view}" target="_blank" rel="noopener noreferrer">Open in Drive</a></p>`;
             wrapper.appendChild(mainBlock);
         }
@@ -4095,7 +4140,7 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
         const folderId = match ? match[1] : null;
         const galleryId = `thumbnailGallery_${index}`;
         mainBlock.innerHTML = `
-            <p>${serialPrefixOrFallback}<b>${title}</b> ${visibilityIcon}</p>
+            <p>${serialPrefixOrFallback}<b>${renderQrTitleHtml(title)}</b> ${visibilityIcon}</p>
             <div id="${galleryId}">
                 <div class="spinner" style="margin:10px auto;"></div>
             </div>`;
@@ -4121,7 +4166,7 @@ function createAssetBlockFromHTML(asset, index, isEditable = false, isArticatOen
 
 
     } else {
-        mainBlock.innerHTML = `<p>${serialPrefixOrFallback}<b>${title}</b>: ${url}</p>`;
+        mainBlock.innerHTML = `<p>${serialPrefixOrFallback}<b>${renderQrTitleHtml(title)}</b>: ${url}</p>`;
         wrapper.appendChild(mainBlock);
     }
 

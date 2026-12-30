@@ -1412,7 +1412,11 @@ function buildCollapsibleHeader({
             .replace(/"/g, "&quot;");
   const serialPill = formatLinkSerialPillHtml(linkLabel);
   const roleBit = treeRole ? `${esc(treeRole)} · ` : "";
-  titleText.innerHTML = `${roleBit}${serialPill} ${esc(description || "-")}`;
+  const bannerTitle =
+    typeof renderQrTitleHtml === "function"
+      ? renderQrTitleHtml(description || "-")
+      : esc(description || "-");
+  titleText.innerHTML = `${roleBit}${serialPill} ${bannerTitle}`;
   titleRow.appendChild(titleText);
 
   // Edit button (if owner + banner editable)
