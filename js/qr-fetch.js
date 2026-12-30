@@ -1622,6 +1622,11 @@ async function fetchAllRemoteSheets(id, options = {}) {
         window.qrSlideImages = parseSlideImagesPipe(
             data.slideImages != null ? data.slideImages : ""
         );
+        window.qrPageLanguages =
+            data.languages != null ? String(data.languages) : "";
+        if (typeof applyQrPageLanguages === "function") {
+            applyQrPageLanguages(window.qrPageLanguages);
+        }
         const parsed = parseRemoteSheetsPayload(data);
         if (parsed.length === 0 && data.found && data.data && data.data.assets) {
             const keys = Object.keys(data.data.assets);

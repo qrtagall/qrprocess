@@ -1,0 +1,15 @@
+{
+  "_comment": "Catalog for the QR page language tab. Add a language here, then add the same code to the Admin page-language list. Per-page selection is stored on the master registry column Languages.",
+  "languages": [
+    { "code": "en", "native": "English", "label": "English" },
+    { "code": "hi", "native": "हिन्दी", "label": "Hindi" },
+    { "code": "kn", "native": "ಕನ್ನಡ", "label": "Kannada" },
+    { "code": "ta", "native": "தமிழ்", "label": "Tamil" },
+    { "code": "te", "native": "తెలుగు", "label": "Telugu" },
+    { "code": "ml", "native": "മലയാളം", "label": "Malayalam" },
+    { "code": "mr", "native": "मराठी", "label": "Marathi" },
+    { "code": "bn", "native": "বাংলা", "label": "Bengali" },
+    { "code": "gu", "native": "ગુજરાતી", "label": "Gujarati" },
+    { "code": "pa", "native": "ਪੰਜਾਬੀ", "label": "Punjabi" }
+  ]
+}

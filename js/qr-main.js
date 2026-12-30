@@ -403,6 +403,10 @@ async function renderAssetPanel(id, prefetchedRemoteList) {
 
     renderMultipleRemoteBlocks(remoteList);
 
+    if (typeof applyQrPageChrome === "function") {
+        applyQrPageChrome();
+    }
+
     if (typeof maybeResumeGuestMessageFlow === "function") {
         maybeResumeGuestMessageFlow();
     }
