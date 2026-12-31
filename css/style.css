@@ -2714,6 +2714,53 @@ body.qrt-page-themed .qrt-text-body--right {
     border-color: var(--qrt-text-accent-color, var(--qr-theme));
 }
 
+/* Quiet Paper: opened sections sit on a white surface. Stored HTML is unchanged. */
+body.qrt-page-themed .asset-banner.active + .remote-content.qrt-link-content,
+body.qrt-page-themed .remote-content {
+    background: #fff;
+}
+
+body.qrt-page-themed .remote-content .artifact-block,
+body.qrt-page-themed .remote-content .artifact-block.qrt-artifact--view {
+    margin: 0;
+    padding: 12px 4px;
+    border: 0;
+    border-top: 1px solid #e6ece3;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.qrt-page-themed .remote-content .artifact-block:first-child {
+    border-top: 0;
+}
+
+body.qrt-page-themed .remote-content .artifact-block.qrt-artifact--owned {
+    background: rgba(0, 204, 136, 0.05);
+    border-top-color: rgba(0, 204, 136, 0.28);
+}
+
+body.qrt-page-themed .remote-content .qrt-text-header,
+body.qrt-page-themed .remote-content .qrt-text-header b {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #243024;
+    line-height: 1.35;
+}
+
+body.qrt-page-themed .remote-content .qrt-text-body,
+body.qrt-page-themed .remote-content .qrt-text-body--right {
+    margin: 6px 0 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #334033;
+}
+
 .qrt-text-label {
     color: var(--qrt-text-label-color, var(--qr-theme, var(--primary)));
     font-weight: 700;
