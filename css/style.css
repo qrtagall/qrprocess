@@ -2381,6 +2381,35 @@ body.qrt-noheader #assetLinks {
     margin-top: 4px;
 }
 
+html:has(body.qrt-noheader),
+body.qrt-noheader {
+    overflow: hidden;
+    height: 100dvh;
+}
+
+body.qrt-noheader #mainContent {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--qrtag-ribbon-bottom, 48px) - 58px);
+    max-height: calc(100dvh - var(--qrtag-ribbon-bottom, 48px) - 58px);
+    margin-top: 8px;
+    margin-bottom: 0;
+    overflow: hidden;
+}
+
+body.qrt-noheader #assetTitle {
+    flex: 0 0 auto;
+}
+
+#qrtNoHeaderScroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-bottom: 8px;
+}
+
 .qrt-page-title-block {
     text-align: center;
     width: 100%;

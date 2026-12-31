@@ -1264,6 +1264,40 @@ function parseInlineOptions(text) {
 }
 
 /**
+ * With <NOHEADER>, keep the page title fixed and scroll only the content below it.
+ * Without the tag, the QR row and the rest of the panel scroll together.
+ */
+function syncNoHeaderPageLayout(hide) {
+    const panel = document.getElementById("mainContent");
+    const title = document.getElementById("assetTitle");
+    if (!panel || !title) return;
+
+    let scroller = document.getElementById("qrtNoHeaderScroll");
+    if (hide) {
+        if (!scroller) {
+            scroller = document.createElement("div");
+            scroller.id = "qrtNoHeaderScroll";
+            const moving = [];
+            let node = title.nextSibling;
+            while (node) {
+                moving.push(node);
+                node = node.nextSibling;
+            }
+            moving.forEach((item) => scroller.appendChild(item));
+            panel.appendChild(scroller);
+        }
+        if (panel.style.display !== "none") panel.style.display = "flex";
+        return;
+    }
+
+    if (scroller) {
+        while (scroller.firstChild) panel.insertBefore(scroller.firstChild, scroller);
+        scroller.remove();
+    }
+    if (panel.style.display === "flex") panel.style.display = "block";
+}
+
+/**
  * Main-link <NOHEADER> hides the QR hero and share/print actions.
  * The page title stays visible. Owners still see the QR row while editing.
  * No tag leaves the QR row visible.
@@ -1283,6 +1317,7 @@ function applyNoHeaderChrome(remoteList) {
     if (wrap) wrap.style.display = hide ? "none" : "";
     if (title) title.style.display = "";
     if (document.body) document.body.classList.toggle("qrt-noheader", hide);
+    syncNoHeaderPageLayout(hide);
 }
 
 
