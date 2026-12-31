@@ -1742,6 +1742,100 @@ function buildWhatsAppShareMessage(id, assetTitle) {
     return ["QRTagAll Asset", "", `*${assetTitle}*`, "", qrUrl].join("\n");
 }
 
+function buildSharePlainMessage(id, assetTitle) {
+    const qrUrl = `https://process.qrtagall.com/?id=${id}`;
+    return ["QRTagAll Asset", "", assetTitle || "(Untitled Asset)", "", qrUrl].join("\n");
+}
+
+function openShareUrl(url) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+function currentShareId(id) {
+    return String(id || (typeof getQueryParam === "function" ? getQueryParam("id") : "") || "").trim();
+}
+
+async function copyShareText(id) {
+    const shareId = currentShareId(id);
+    const message = buildSharePlainMessage(shareId, getQrShareAssetTitle());
+    try {
+        await navigator.clipboard.writeText(message);
+        if (typeof notify === "function") notify("Share text copied.", "success");
+    } catch (_) {
+        if (typeof notify === "function") notify("Copy failed. Try again.", "error");
+    }
+}
+
+function shareOnFacebook(id) {
+    const shareId = currentShareId(id);
+    const qrUrl = `https://process.qrtagall.com/?id=${encodeURIComponent(shareId)}`;
+    openShareUrl(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(qrUrl)}`);
+}
+
+function shareOnGmail(id) {
+    const shareId = currentShareId(id);
+    const title = getQrShareAssetTitle();
+    const message = buildSharePlainMessage(shareId, title);
+    openShareUrl(
+        `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(title)}&body=${encodeURIComponent(message)}`
+    );
+}
+
+async function shareOnInstagram(id) {
+    const shareId = currentShareId(id);
+    const message = buildSharePlainMessage(shareId, getQrShareAssetTitle());
+    let copiedText = false;
+    try {
+        await navigator.clipboard.writeText(message);
+        copiedText = true;
+    } catch (_) {
+        copiedText = false;
+    }
+
+    const shareCanvas = typeof buildQrShareImageCanvas === "function" ? buildQrShareImageCanvas(shareId) : null;
+    if (shareCanvas) {
+        try {
+            const blob = await canvasToPngBlob(shareCanvas);
+            if (navigator.clipboard?.write && window.ClipboardItem) {
+                await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+                if (typeof notify === "function") {
+                    notify("QR image and share text copied. Paste them in Instagram.", "success");
+                }
+                return;
+            }
+            const safeName = String(shareId || "qr").replace(/[^\w-]+/g, "_").slice(0, 40);
+            triggerPngDownload(blob, `QRTagAll-${safeName}.png`);
+            if (typeof notify === "function") {
+                notify(
+                    copiedText
+                        ? "Share text copied and QR image saved. Add them in Instagram."
+                        : "QR image saved. Add it in Instagram.",
+                    "success"
+                );
+            }
+            return;
+        } catch (_) {
+            /* fall through to text-only copy */
+        }
+    }
+
+    if (typeof notify === "function") {
+        notify(
+            copiedText
+                ? "Share text copied. Paste it in Instagram."
+                : "Copy failed. Try again.",
+            copiedText ? "success" : "error"
+        );
+    }
+}
+
 function openWhatsAppWithText(message) {
     const a = document.createElement("a");
     a.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
@@ -1892,9 +1986,8 @@ async function shareOnWhatsApp(id) {
 
 
 
-// Render QR & buttons below it (Copy, Share, Download, Print)
+// Render QR buttons below it (Download, Print, Copy). Sharing is the bar above login.
 function getQrActionButtonsMarkup(id) {
-    const safeId = String(id || getQueryParam("id") || "").replace(/'/g, "\\'");
     return `
        <button type="button" onclick="downloadQR()" title="Download QR" style="background:none; border:none; cursor:pointer;">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -1910,15 +2003,7 @@ function getQrActionButtonsMarkup(id) {
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                   <path fill="#ffb300" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v16h14c1.1 0 2-.9 2-2V5zm-2 16H8V7h9v14z"/>
               </svg>
-          </button>
-           <button type="button" onclick="shareOnWhatsApp('${safeId}')"
-            title="Share on WhatsApp"
-            style="background:none; border:none; cursor:pointer;">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
-            <path fill="#25D366" d="M16 .5C7.439.5.5 7.439.5 16c0 2.832.744 5.488 2.041 7.813L.5 31.5l7.884-2.028A15.36 15.36 0 0 0 16 31.5C24.561 31.5 31.5 24.561 31.5 16S24.561.5 16 .5z"/>
-            <path fill="#FFF" d="M24.124 22.002c-.329.924-1.882 1.729-2.597 1.843-.67.106-1.534.152-2.48-.152-.57-.183-1.31-.427-2.259-.838-3.966-1.708-6.554-5.633-6.756-5.895-.201-.261-1.613-2.149-1.613-4.097 0-1.948 1.021-2.91 1.385-3.308.364-.397.796-.497 1.06-.497.264 0 .53.003.764.013.246.01.577-.093.905.692.329.792 1.114 2.739 1.215 2.937.101.198.167.43.031.691-.133.261-.198.43-.396.661-.198.231-.419.516-.599.693-.198.198-.405.412-.173.81.231.397 1.031 1.698 2.211 2.748 1.522 1.354 2.806 1.773 3.203 1.971.397.198.627.165.86-.099.231-.264.993-1.157 1.26-1.554.264-.397.529-.33.893-.198.364.132 2.306 1.088 2.706 1.284.397.198.661.297.757.462.099.165.099.961-.23 1.885z"/>
-            </svg>
-            </button>`;
+          </button>`;
 }
 
 //V1

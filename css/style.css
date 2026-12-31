@@ -1589,6 +1589,34 @@ body {
     color: #5e35b1;
 }
 
+/* Share icons sit after the page content and just above login. */
+.qrt-share-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin: 18px auto 4px;
+    padding: 4px 8px;
+}
+
+.qrt-share-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.qrt-share-icon:focus-visible {
+    outline: 2px solid var(--qr-theme, #184b39);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
 /* ID page — login / edit / logout action bar */
 body.qrt-nologin #sessionActionBar,
 #sessionActionBar[hidden] {
