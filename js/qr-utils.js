@@ -1234,7 +1234,7 @@ function parseInlineOptions(text) {
         clean = clean.replace(/<\s*NOBULLET\s*>/ig, "");
     }
 
-    // --- Hide the page hero, share/print actions, and page title ---
+    // --- Hide the page hero and share/print actions. The page title stays visible. ---
     if (/<\s*NOHEADER\s*>/i.test(clean)) {
         out.noheader = true;
         clean = clean.replace(/<\s*NOHEADER\s*>/ig, "");
@@ -1264,8 +1264,9 @@ function parseInlineOptions(text) {
 }
 
 /**
- * Main-link <NOHEADER> hides the QR hero, share/print actions, and page title.
- * Owners still see that panel while editing. No tag leaves the panel visible.
+ * Main-link <NOHEADER> hides the QR hero and share/print actions.
+ * The page title stays visible. Owners still see the QR row while editing.
+ * No tag leaves the QR row visible.
  */
 function applyNoHeaderChrome(remoteList) {
     const list = Array.isArray(remoteList) ? remoteList : [];
@@ -1280,7 +1281,7 @@ function applyNoHeaderChrome(remoteList) {
     const wrap = document.getElementById("qrWrapper");
     const title = document.getElementById("assetTitle");
     if (wrap) wrap.style.display = hide ? "none" : "";
-    if (title) title.style.display = hide ? "none" : "";
+    if (title) title.style.display = "";
     if (document.body) document.body.classList.toggle("qrt-noheader", hide);
 }
 
