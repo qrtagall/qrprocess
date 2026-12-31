@@ -1178,6 +1178,7 @@ function parseInlineOptions(text) {
         noid: false,
         noowner: false,
         nobullet: false,
+        noheader: false,
         balloon: null,
         balloonAnimate: false,
     };
@@ -1233,6 +1234,12 @@ function parseInlineOptions(text) {
         clean = clean.replace(/<\s*NOBULLET\s*>/ig, "");
     }
 
+    // --- Hide the page hero, share/print actions, and page title ---
+    if (/<\s*NOHEADER\s*>/i.test(clean)) {
+        out.noheader = true;
+        clean = clean.replace(/<\s*NOHEADER\s*>/ig, "");
+    }
+
     // --- Promo balloon (max 15 chars), e.g. <BALOON:Offer!> ---
     const balloonColon = clean.match(/<\s*BALOON:\s*([^<>]{1,40})\s*>/i);
     if (balloonColon) {
@@ -1254,6 +1261,27 @@ function parseInlineOptions(text) {
 
     out.cleanText = clean.trim();
     return out;
+}
+
+/**
+ * Main-link <NOHEADER> hides the QR hero, share/print actions, and page title.
+ * Owners still see that panel while editing. No tag leaves the panel visible.
+ */
+function applyNoHeaderChrome(remoteList) {
+    const list = Array.isArray(remoteList) ? remoteList : [];
+    const root =
+        list.find((item) => Number(item && item.linkSlot) === 1) || list[0] || {};
+    const tagged = !!(
+        typeof parseInlineOptions === "function" &&
+        parseInlineOptions(root.description || "").noheader
+    );
+    const editing = typeof editMode !== "undefined" && !!editMode;
+    const hide = tagged && !editing;
+    const wrap = document.getElementById("qrWrapper");
+    const title = document.getElementById("assetTitle");
+    if (wrap) wrap.style.display = hide ? "none" : "";
+    if (title) title.style.display = hide ? "none" : "";
+    if (document.body) document.body.classList.toggle("qrt-noheader", hide);
 }
 
 

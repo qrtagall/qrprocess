@@ -757,6 +757,9 @@ function renderMultipleRemoteBlocks(remoteList) {
         const rootLink =
             remoteList.find((item) => Number(item && item.linkSlot) === 1) || remoteList[0] || {};
         const rootHidesBullets = parseInlineOptions(rootLink.description || "").nobullet;
+        if (typeof applyNoHeaderChrome === "function") {
+            applyNoHeaderChrome(remoteList);
+        }
 
         remoteList.forEach(({ email, storageType, assets, description, linkId, dataUnavailable }, idx) => {
             const artifactOwner = (email === sessionEmail);
@@ -1984,7 +1987,7 @@ function editDescription(linkId = null, currentText = "") {
         if (hintEl) {
             hintEl.innerHTML =
                 "💡 <strong>Banner description</strong> (link A, B, …) — saved in that link’s spreadsheet row B2.<br>" +
-                "Optional tags: <code>&lt;NOID&gt;</code> <code>&lt;NOOWNER&gt;</code> <code>&lt;NOBULLET&gt;</code> " +
+                "Optional tags: <code>&lt;NOID&gt;</code> <code>&lt;NOOWNER&gt;</code> <code>&lt;NOBULLET&gt;</code> <code>&lt;NOHEADER&gt;</code> " +
                 "<code>&lt;COL:X&gt;</code> <code>&lt;EXPAND&gt;</code> " +
                 "<code>&lt;EXPAND=DISABLE&gt;</code> <code>&lt;EXPAND=AUTH=code&gt;</code> " +
                 "(code max 8 ASCII) <code>&lt;BALOON:text&gt;</code> <code>&lt;ANIMATE&gt;</code><br>" +

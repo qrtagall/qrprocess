@@ -401,6 +401,10 @@ async function renderAssetPanel(id, prefetchedRemoteList) {
         updateSessionActionButtons();
     }
 
+    if (typeof applyNoHeaderChrome === "function") {
+        applyNoHeaderChrome(remoteList);
+    }
+
     renderMultipleRemoteBlocks(remoteList);
 
     if (typeof applyQrPageChrome === "function") {

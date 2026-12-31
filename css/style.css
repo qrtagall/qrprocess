@@ -2337,6 +2337,10 @@ body.qrt-page-themed #mainContent.qrt-page-panel {
     box-shadow: none;
 }
 
+body.qrt-noheader #assetLinks {
+    margin-top: 4px;
+}
+
 .qrt-page-title-block {
     text-align: center;
     width: 100%;
