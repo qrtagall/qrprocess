@@ -120,10 +120,10 @@ function ensureViewCountBadge() {
         zIndex: "999",
         alignItems: "center",
         gap: "6px",
-        padding: "5px 11px",
+        padding: "6px 10px",
         fontFamily: "'Segoe UI', sans-serif",
         fontSize: "13px",
-        fontWeight: "600",
+        fontWeight: "700",
         lineHeight: "1",
         borderRadius: "999px",
     });
