@@ -22,15 +22,18 @@
             "https://script.google.com/macros/s/AKfycbzlXNlTnCL9MWYfu6ejMBXfSzhQp0SPTjL5YzmKiXTG7-3Lk4GhuBi-A8gzgf05WJdo/exec",
     };
 
+    const QR_DEFAULT_PREFIX_ICON =
+        "https://raw.githubusercontent.com/qrtagall/qrjourney/refs/heads/main/Logo_small.png";
+
     const BOOTSTRAP_CELLS = {
         version: 3,
         defaultCell: "IN",
-        defaultPrefixIcon: "🏷️",
+        defaultPrefixIcon: QR_DEFAULT_PREFIX_ICON,
         prefixIcons: {
             TMP: "🧪",
             TMP1: "🤝",
             VEH: "🚗",
-            QRTAG: "📲",
+            QRTAG: QR_DEFAULT_PREFIX_ICON,
         },
         prefixAliases: {},
         cells: {
@@ -39,6 +42,7 @@
     };
 
     let cellsConfig = null;
+    let cellsJsonSettled = false;
     let cellsLoadPromise = null;
     let clientScripts = { ...EMBEDDED_CLIENT_SCRIPTS };
     let clientScriptsLoadPromise = null;
@@ -201,7 +205,7 @@
     }
 
     async function ensureQrCellsReady() {
-        if (cellsConfig) {
+        if (cellsJsonSettled && cellsConfig) {
             return cellsConfig;
         }
         if (cellsLoadPromise) {
@@ -221,6 +225,7 @@
                     if (res.ok) {
                         const json = await res.json();
                         cellsConfig = normalizeCellsConfig(json);
+                        cellsJsonSettled = true;
                         console.log(
                             "[qr-cells] loaded",
                             configUrl.pathname,
@@ -237,6 +242,7 @@
                 console.warn("[qr-cells] config load failed — using bootstrap defaults", err);
             }
             cellsConfig = normalizeCellsConfig(null);
+            cellsJsonSettled = true;
             return cellsConfig;
         })();
 
@@ -300,6 +306,7 @@
     window.ensureQrCellsReady = ensureQrCellsReady;
     window.getQrCell = getQrCell;
     window.getPrefixIcon = getPrefixIcon;
+    window.QR_DEFAULT_PREFIX_ICON = QR_DEFAULT_PREFIX_ICON;
     window.isPrefixIconImageUrl = isPrefixIconImageUrl;
     window.resolvePrefixIconUrl = resolvePrefixIconUrl;
     window.getMultiSheetUrl = getMultiSheetUrl;

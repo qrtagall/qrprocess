@@ -379,38 +379,70 @@ function paintPrefixImageOnCanvas(ctx, img, size) {
     ctx.restore();
 }
 
+function qrDefaultPrefixIcon() {
+    return (
+        (typeof window !== "undefined" && window.QR_DEFAULT_PREFIX_ICON) ||
+        "https://raw.githubusercontent.com/qrtagall/qrjourney/refs/heads/main/Logo_small.png"
+    );
+}
+
 function paintPrefixIconOnCanvas(canvas, id, done) {
     if (!canvas?.getContext) {
         if (done) done();
         return;
     }
-    const ctx = canvas.getContext("2d");
-    const size = canvas.width;
-    if (!size) {
+
+    const paintNow = () => {
+        const ctx = canvas.getContext("2d");
+        const size = canvas.width;
+        if (!size) {
+            if (done) done();
+            return;
+        }
+
+        const fallbackIcon = qrDefaultPrefixIcon();
+        const icon = typeof getPrefixIcon === "function" ? getPrefixIcon(id) : fallbackIcon;
+        const isImage =
+            typeof isPrefixIconImageUrl === "function" && isPrefixIconImageUrl(icon);
+
+        if (isImage) {
+            loadPrefixIconImage(icon)
+                .then((img) => {
+                    paintPrefixImageOnCanvas(ctx, img, size);
+                    if (done) done();
+                })
+                .catch((err) => {
+                    console.warn("[qr] prefix image icon failed", err);
+                    if (icon !== fallbackIcon) {
+                        loadPrefixIconImage(fallbackIcon)
+                            .then((img) => {
+                                paintPrefixImageOnCanvas(ctx, img, size);
+                                if (done) done();
+                            })
+                            .catch((fallbackErr) => {
+                                console.warn("[qr] default logo failed", fallbackErr);
+                                if (done) done();
+                            });
+                        return;
+                    }
+                    if (done) done();
+                });
+            return;
+        }
+
+        paintPrefixEmojiOnCanvas(ctx, icon, size);
         if (done) done();
+    };
+
+    // The loading QR is drawn before cells.json returns. Wait so RNT gets 🏠
+    // from prefixIcons instead of the temporary default mark.
+    if (typeof ensureQrCellsReady === "function") {
+        Promise.resolve()
+            .then(() => ensureQrCellsReady())
+            .then(paintNow, paintNow);
         return;
     }
-
-    const icon = typeof getPrefixIcon === "function" ? getPrefixIcon(id) : "🏷️";
-    const isImage =
-        typeof isPrefixIconImageUrl === "function" && isPrefixIconImageUrl(icon);
-
-    if (isImage) {
-        loadPrefixIconImage(icon)
-            .then((img) => {
-                paintPrefixImageOnCanvas(ctx, img, size);
-                if (done) done();
-            })
-            .catch((err) => {
-                console.warn("[qr] prefix image icon failed, using fallback emoji", err);
-                paintPrefixEmojiOnCanvas(ctx, "🏷️", size);
-                if (done) done();
-            });
-        return;
-    }
-
-    paintPrefixEmojiOnCanvas(ctx, icon, size);
-    if (done) done();
+    paintNow();
 }
 
 function renderQrOnCanvas(canvas, id, size, done) {
