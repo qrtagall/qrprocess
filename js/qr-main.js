@@ -404,6 +404,9 @@ async function renderAssetPanel(id, prefetchedRemoteList) {
     if (typeof applyNoHeaderChrome === "function") {
         applyNoHeaderChrome(remoteList);
     }
+    if (typeof applyNoLoginChrome === "function") {
+        applyNoLoginChrome(remoteList);
+    }
 
     renderMultipleRemoteBlocks(remoteList);
 

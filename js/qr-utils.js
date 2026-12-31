@@ -1182,6 +1182,7 @@ function parseInlineOptions(text) {
         noowner: false,
         nobullet: false,
         noheader: false,
+        nologin: false,
         balloon: null,
         balloonAnimate: false,
     };
@@ -1247,6 +1248,12 @@ function parseInlineOptions(text) {
     if (/<\s*NOHEADER\s*>/i.test(clean)) {
         out.noheader = true;
         clean = clean.replace(/<\s*NOHEADER\s*>/ig, "");
+    }
+
+    // --- Hide the bottom Log in / Log out bar ---
+    if (/<\s*NOLOGIN\s*>/i.test(clean)) {
+        out.nologin = true;
+        clean = clean.replace(/<\s*NOLOGIN\s*>/ig, "");
     }
 
     // --- Promo balloon (max 15 chars), e.g. <BALOON:Offer!> ---
@@ -1328,6 +1335,23 @@ function applyNoHeaderChrome(remoteList) {
     if (title) title.style.display = "";
     if (document.body) document.body.classList.toggle("qrt-noheader", hide);
     syncNoHeaderPageLayout(hide);
+}
+
+/**
+ * Main-link <NOLOGIN> hides the bottom Log in / Log out bar.
+ * No tag leaves that bar visible. The main link of the page being opened controls it.
+ */
+function applyNoLoginChrome(remoteList) {
+    const list = Array.isArray(remoteList) ? remoteList : [];
+    const root =
+        list.find((item) => Number(item && item.linkSlot) === 1) || list[0] || {};
+    const hide = !!(
+        typeof parseInlineOptions === "function" &&
+        parseInlineOptions(root.description || "").nologin
+    );
+    const bar = document.getElementById("sessionActionBar");
+    if (bar) bar.hidden = hide;
+    if (document.body) document.body.classList.toggle("qrt-nologin", hide);
 }
 
 

@@ -1590,6 +1590,11 @@ body {
 }
 
 /* ID page — login / edit / logout action bar */
+body.qrt-nologin #sessionActionBar,
+#sessionActionBar[hidden] {
+    display: none !important;
+}
+
 .qrt-session-bar {
     display: flex;
     flex-wrap: wrap;
