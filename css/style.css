@@ -662,8 +662,8 @@
 
 
         .asset-banner {
-            width: 100%;
-            max-width: 720px;
+            width: 720px;
+            max-width: 100%;
             margin: 6px auto;
             box-sizing: border-box;
             padding: 8px 48px 8px 10px;
@@ -847,8 +847,8 @@
             visibility: hidden;
             overflow: hidden;
             transition: all 0.3s ease;
-            width: 100%;
-            max-width: 720px;
+            width: 720px;
+            max-width: 100%;
             margin: 0 auto 6px auto;
             padding: 0 6px;
             box-sizing: border-box;
@@ -2378,6 +2378,7 @@ body.qrt-page-themed #mainContent.qrt-page-panel {
 }
 
 body.qrt-noheader #assetLinks {
+    width: 100%;
     margin-top: 4px;
 }
 
@@ -2403,8 +2404,12 @@ body.qrt-noheader #assetTitle {
 
 #qrtNoHeaderScroll {
     flex: 1 1 auto;
+    align-self: stretch;
+    width: 100%;
     min-height: 0;
+    box-sizing: border-box;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     padding-bottom: 8px;

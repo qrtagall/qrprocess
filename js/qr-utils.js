@@ -1274,6 +1274,7 @@ function parseInlineOptions(text) {
 
 /**
  * With <NOHEADER>, keep the page title fixed and scroll only the content below it.
+ * The scroll area spans the full width of the page card.
  * Without the tag, the QR row and the rest of the panel scroll together.
  */
 function syncNoHeaderPageLayout(hide) {
