@@ -186,12 +186,22 @@ function applyQrPageTheme(id) {
     root.style.setProperty("--qrt-text-label-color", theme);
 
     document.body.classList.add("qrt-page-themed");
+    document.body.classList.toggle("qrt-rnt-page", prefix === "RNT");
     const main = document.getElementById("mainContent");
     if (main) {
         main.classList.add("qrt-page-panel");
         if (prefix) main.dataset.qrPrefix = prefix;
         else delete main.dataset.qrPrefix;
     }
+}
+
+/** RNT banner label is closed when the visible title contains vacant or unavailable. */
+function rntBannerTitleIsClosed(description) {
+    const visible =
+        typeof visibleQrTitleText === "function"
+            ? visibleQrTitleText(description || "")
+            : String(description || "");
+    return /\b(vacant|unavailable)\b/i.test(visible);
 }
 
 function appendLinkAccessChip(headerBlock, kind) {
@@ -1529,6 +1539,10 @@ function buildCollapsibleHeader({
       ? renderQrTitleHtml(description || "-")
       : esc(description || "-");
   titleText.innerHTML = `${roleBit}${serialPill} ${bannerTitle}`;
+  if (document.body && document.body.classList.contains("qrt-rnt-page")) {
+      titleText.classList.add("qrt-rnt-banner-label");
+      wrapper.classList.toggle("qrt-rnt-banner-closed", rntBannerTitleIsClosed(description));
+  }
   titleRow.appendChild(titleText);
 
   // Edit button (if owner + banner editable)

@@ -2582,6 +2582,29 @@ body.qrt-page-themed .qrt-page-description {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
 }
 
+/* RNT pages: larger title, and banner labels colored by vacant / unavailable. */
+body.qrt-rnt-page .qrt-page-description {
+    font-size: 1.7rem;
+    line-height: 1.28;
+}
+
+body.qrt-rnt-page .asset-banner .qrt-rnt-banner-label {
+    color: #1f6b3a;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+body.qrt-rnt-page .asset-banner.qrt-rnt-banner-closed .qrt-rnt-banner-label {
+    color: #7a4318;
+}
+
+@media (max-width: 480px) {
+    body.qrt-rnt-page #assetTitle,
+    body.qrt-rnt-page .qrt-page-description {
+        font-size: 24px !important;
+    }
+}
+
 body.qrt-page-themed .artifact-block {
     position: relative;
     margin: 0 0 8px;
