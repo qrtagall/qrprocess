@@ -756,7 +756,11 @@ function renderMultipleRemoteBlocks(remoteList) {
 
         const rootLink =
             remoteList.find((item) => Number(item && item.linkSlot) === 1) || remoteList[0] || {};
-        const rootHidesBullets = parseInlineOptions(rootLink.description || "").nobullet;
+        const rootParsed = parseInlineOptions(rootLink.description || "");
+        const rootHidesBullets = rootParsed.nobullet;
+        // No expand tag on the hub means expanded. Children with no expand tag follow this.
+        const rootExpandMode = rootParsed.expandMode || "open";
+        const rootExpandAuth = String(rootParsed.expandAuth || "");
         if (typeof applyNoHeaderChrome === "function") {
             applyNoHeaderChrome(remoteList);
         }
@@ -771,10 +775,13 @@ function renderMultipleRemoteBlocks(remoteList) {
             const hideBullets = rootHidesBullets || !!parsed.nobullet;
             window.qrSerialMarkersHidden = hideBullets;
             const xdescription = parsed.cleanText || "(No Description)";
-            const expandMode = parsed.expandMode || (parsed.expand ? "open" : null);
-            const expandAuthCode = String(parsed.expandAuth || "");
-            // No expand tag means the section starts open.
-            const autoExpandFlag = !expandMode || expandMode === "open";
+            const ownExpandMode = parsed.expandMode || (parsed.expand ? "open" : null);
+            // A child with no expand tag follows the hub. An explicit child tag wins.
+            const expandMode = ownExpandMode || rootExpandMode;
+            const expandAuthCode = ownExpandMode
+                ? String(parsed.expandAuth || "")
+                : rootExpandAuth;
+            const autoExpandFlag = expandMode === "open";
             const gatedExpand = expandMode === "disable" || expandMode === "auth";
             const customColorVal = parsed.color; // 1..100 or null
             const hideID         = parsed.noid;
@@ -949,7 +956,7 @@ function renderMultipleRemoteBlocks(remoteList) {
                 headerBlock.onclick = () => alert("You can't edit this Artifact!");
             }
 
-            // No expand tag, or <EXPAND>, opens the section. CLOSED / DISABLE / AUTH stay shut.
+            // Open when this banner, or the hub default it follows, resolves to expanded.
             if (autoExpandFlag) {
                 openLinkSection();
             }

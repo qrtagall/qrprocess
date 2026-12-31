@@ -1161,18 +1161,19 @@ function printQR() {
 /**
  * Parse link-banner description tags (B2).
  * EXPAND modes:
- *   no expand tag                → auto-open
+ *   no expand tag                → auto-open, unless a hub banner sets another rule
  *   <EXPAND> / <EX>              → auto-open
  *   <EXPAND=CLOSED>              → start collapsed; click can open
  *   <EXPAND=DISABLE>             → collapsed; click shows "Disabled"
  *   <EXPAND=AUTH=code>           → collapsed; click prompts for code (max 8 ASCII)
  *   <EX=…> accepted as short form of EXPAND=
+ *   On a hub page, a child banner with no expand tag follows the hub banner.
  */
 function parseInlineOptions(text) {
     const out = {
         cleanText: "",
         expand: false,
-        /** @type {null|"open"|"disable"|"auth"} */
+        /** @type {null|"open"|"closed"|"disable"|"auth"} */
         expandMode: null,
         /** Auth code when expandMode === "auth" (max 8 ASCII printable, no spaces). */
         expandAuth: "",
