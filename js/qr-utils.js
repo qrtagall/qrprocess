@@ -1177,6 +1177,7 @@ function parseInlineOptions(text) {
         color: null,
         noid: false,
         noowner: false,
+        nobullet: false,
         balloon: null,
         balloonAnimate: false,
     };
@@ -1224,6 +1225,12 @@ function parseInlineOptions(text) {
     if (/<\s*NOOWNER\s*>/i.test(clean)) {
         out.noowner = true;
         clean = clean.replace(/<\s*NOOWNER\s*>/ig, "");
+    }
+
+    // --- Hide A/B/C and A1/B1 serial markers ---
+    if (/<\s*NOBULLET\s*>/i.test(clean)) {
+        out.nobullet = true;
+        clean = clean.replace(/<\s*NOBULLET\s*>/ig, "");
     }
 
     // --- Promo balloon (max 15 chars), e.g. <BALOON:Offer!> ---
@@ -1303,14 +1310,21 @@ function normalizeLinkSerialLabel(serial) {
   return String(serial || "A").replace(/\.$/, "").trim() || "A";
 }
 
+/** True while the current link is rendering and serial markers should stay hidden. */
+function serialMarkersHidden() {
+  return !!window.qrSerialMarkersHidden;
+}
+
 /** Theme-tinted pill for link banner serial (A, B, C…). */
 function formatLinkSerialPillHtml(linkLabel) {
+  if (serialMarkersHidden()) return "";
   const label = normalizeLinkSerialLabel(linkLabel);
   return `<span class="qrt-serial-pill qrt-serial-pill--link">${label}</span>`;
 }
 
 /** Theme-tinted pill for artifact serial under a link (A1, A2, B1…). */
 function formatArtifactSerialPillHtml(linkLabel, childIndex) {
+  if (serialMarkersHidden()) return "";
   const n = Math.floor(Number(childIndex) || 0);
   if (n < 1) return "";
   const letter = normalizeLinkSerialLabel(linkLabel);

@@ -754,12 +754,19 @@ function renderMultipleRemoteBlocks(remoteList) {
         const assetLinks = document.getElementById("assetLinks");
         assetLinks.innerHTML = "";
 
+        const rootLink =
+            remoteList.find((item) => Number(item && item.linkSlot) === 1) || remoteList[0] || {};
+        const rootHidesBullets = parseInlineOptions(rootLink.description || "").nobullet;
+
         remoteList.forEach(({ email, storageType, assets, description, linkId, dataUnavailable }, idx) => {
             const artifactOwner = (email === sessionEmail);
 
             // Keep raw for edit mode; parse for display
             const rawDescription = description || "";
             const parsed = parseInlineOptions(rawDescription);
+            // Main link <NOBULLET> hides A/B/C and A1/B1 on this page, including child banners.
+            const hideBullets = rootHidesBullets || !!parsed.nobullet;
+            window.qrSerialMarkersHidden = hideBullets;
             const xdescription = parsed.cleanText || "(No Description)";
             const expandMode = parsed.expandMode || (parsed.expand ? "open" : null);
             const expandAuthCode = String(parsed.expandAuth || "");
@@ -844,6 +851,7 @@ function renderMultipleRemoteBlocks(remoteList) {
                         return;
                     }
                     let visibleSerial = 0;
+                    window.qrSerialMarkersHidden = hideBullets;
                     (assets || []).forEach((asset, i) => {
                         let displaySerial = null;
                         if (assetCountsVisibleSerial(asset)) {
@@ -1980,7 +1988,7 @@ function editDescription(linkId = null, currentText = "") {
         if (hintEl) {
             hintEl.innerHTML =
                 "💡 <strong>Banner description</strong> (link A, B, …) — saved in that link’s spreadsheet row B2.<br>" +
-                "Optional tags: <code>&lt;NOID&gt;</code> <code>&lt;NOOWNER&gt;</code> " +
+                "Optional tags: <code>&lt;NOID&gt;</code> <code>&lt;NOOWNER&gt;</code> <code>&lt;NOBULLET&gt;</code> " +
                 "<code>&lt;COL:X&gt;</code> <code>&lt;EXPAND&gt;</code> " +
                 "<code>&lt;EXPAND=DISABLE&gt;</code> <code>&lt;EXPAND=AUTH=code&gt;</code> " +
                 "(code max 8 ASCII) <code>&lt;BALOON:text&gt;</code> <code>&lt;ANIMATE&gt;</code><br>" +
