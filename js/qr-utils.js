@@ -1721,15 +1721,27 @@ function generateQRCodeCanvas(id, canvasId = "qrCanvas", size = 160) {
 
 function getQrShareAssetTitle() {
     let assetTitle = "";
-    const assetTitleEl =
-        document.getElementById("assetTitle") ||
-        document.querySelector(".assetTitle") ||
-        document.querySelector(".description");
+    const rawPageDesc =
+        typeof window.qrPageDescription === "string" ? window.qrPageDescription : "";
+    if (rawPageDesc) {
+        assetTitle =
+            typeof parseInlineOptions === "function"
+                ? String(parseInlineOptions(rawPageDesc).cleanText || "").trim()
+                : rawPageDesc.trim();
+    }
 
-    if (assetTitleEl) assetTitle = assetTitleEl.textContent.trim();
+    if (!assetTitle) {
+        const descEl = document.querySelector("#assetTitle .qrt-page-description");
+        const assetTitleEl =
+            descEl ||
+            document.getElementById("assetTitle") ||
+            document.querySelector(".assetTitle") ||
+            document.querySelector(".description");
+        if (assetTitleEl) assetTitle = assetTitleEl.textContent.trim();
+    }
 
     if (assetTitle) {
-        assetTitle = assetTitle.split(/\r?\n|\(/)[0];
+        assetTitle = assetTitle.split(/\r?\n/)[0];
         assetTitle = assetTitle.split(/Owner:/i)[0];
         assetTitle = assetTitle.trim();
     }
@@ -1786,54 +1798,6 @@ function shareOnGmail(id) {
     openShareUrl(
         `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(title)}&body=${encodeURIComponent(message)}`
     );
-}
-
-async function shareOnInstagram(id) {
-    const shareId = currentShareId(id);
-    const message = buildSharePlainMessage(shareId, getQrShareAssetTitle());
-    let copiedText = false;
-    try {
-        await navigator.clipboard.writeText(message);
-        copiedText = true;
-    } catch (_) {
-        copiedText = false;
-    }
-
-    const shareCanvas = typeof buildQrShareImageCanvas === "function" ? buildQrShareImageCanvas(shareId) : null;
-    if (shareCanvas) {
-        try {
-            const blob = await canvasToPngBlob(shareCanvas);
-            if (navigator.clipboard?.write && window.ClipboardItem) {
-                await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-                if (typeof notify === "function") {
-                    notify("QR image and share text copied. Paste them in Instagram.", "success");
-                }
-                return;
-            }
-            const safeName = String(shareId || "qr").replace(/[^\w-]+/g, "_").slice(0, 40);
-            triggerPngDownload(blob, `QRTagAll-${safeName}.png`);
-            if (typeof notify === "function") {
-                notify(
-                    copiedText
-                        ? "Share text copied and QR image saved. Add them in Instagram."
-                        : "QR image saved. Add it in Instagram.",
-                    "success"
-                );
-            }
-            return;
-        } catch (_) {
-            /* fall through to text-only copy */
-        }
-    }
-
-    if (typeof notify === "function") {
-        notify(
-            copiedText
-                ? "Share text copied. Paste it in Instagram."
-                : "Copy failed. Try again.",
-            copiedText ? "success" : "error"
-        );
-    }
 }
 
 function openWhatsAppWithText(message) {
