@@ -1161,7 +1161,9 @@ function printQR() {
 /**
  * Parse link-banner description tags (B2).
  * EXPAND modes:
+ *   no expand tag                → auto-open
  *   <EXPAND> / <EX>              → auto-open
+ *   <EXPAND=CLOSED>              → start collapsed; click can open
  *   <EXPAND=DISABLE>             → collapsed; click shows "Disabled"
  *   <EXPAND=AUTH=code>           → collapsed; click prompts for code (max 8 ASCII)
  *   <EX=…> accepted as short form of EXPAND=
@@ -1191,6 +1193,12 @@ function parseInlineOptions(text) {
         out.expandMode = "disable";
         out.expand = false;
         clean = clean.replace(/<\s*(EXPAND|EX)\s*=\s*DISABLE\s*>/gi, "");
+    }
+
+    if (!out.expandMode && /<\s*(EXPAND|EX)\s*=\s*CLOSED\s*>/i.test(clean)) {
+        out.expandMode = "closed";
+        out.expand = false;
+        clean = clean.replace(/<\s*(EXPAND|EX)\s*=\s*CLOSED\s*>/gi, "");
     }
 
     const authMatch = clean.match(/<\s*(EXPAND|EX)\s*=\s*AUTH\s*=\s*([!-~]{1,8})\s*>/i);

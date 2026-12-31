@@ -773,7 +773,8 @@ function renderMultipleRemoteBlocks(remoteList) {
             const xdescription = parsed.cleanText || "(No Description)";
             const expandMode = parsed.expandMode || (parsed.expand ? "open" : null);
             const expandAuthCode = String(parsed.expandAuth || "");
-            const autoExpandFlag = expandMode === "open";
+            // No expand tag means the section starts open.
+            const autoExpandFlag = !expandMode || expandMode === "open";
             const gatedExpand = expandMode === "disable" || expandMode === "auth";
             const customColorVal = parsed.color; // 1..100 or null
             const hideID         = parsed.noid;
@@ -948,8 +949,7 @@ function renderMultipleRemoteBlocks(remoteList) {
                 headerBlock.onclick = () => alert("You can't edit this Artifact!");
             }
 
-            // Auto-expand only when the banner asks for it with <EXPAND> / <EX>.
-            // No tag means Start collapsed, including the last banner.
+            // No expand tag, or <EXPAND>, opens the section. CLOSED / DISABLE / AUTH stay shut.
             if (autoExpandFlag) {
                 openLinkSection();
             }
@@ -1988,7 +1988,7 @@ function editDescription(linkId = null, currentText = "") {
             hintEl.innerHTML =
                 "💡 <strong>Banner description</strong> (link A, B, …) — saved in that link’s spreadsheet row B2.<br>" +
                 "Optional tags: <code>&lt;NOID&gt;</code> <code>&lt;NOOWNER&gt;</code> <code>&lt;NOBULLET&gt;</code> <code>&lt;NOHEADER&gt;</code> " +
-                "<code>&lt;COL:X&gt;</code> <code>&lt;EXPAND&gt;</code> " +
+                "<code>&lt;COL:X&gt;</code> <code>&lt;EXPAND&gt;</code> <code>&lt;EXPAND=CLOSED&gt;</code> " +
                 "<code>&lt;EXPAND=DISABLE&gt;</code> <code>&lt;EXPAND=AUTH=code&gt;</code> " +
                 "(code max 8 ASCII) <code>&lt;BALOON:text&gt;</code> <code>&lt;ANIMATE&gt;</code><br>" +
                 "HTML title: wrap it as <code>[html]…[/html]</code> or <code>&lt;html&gt;…&lt;/html&gt;</code>. Banner tags can stay outside that wrapper.";
