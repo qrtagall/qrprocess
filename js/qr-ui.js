@@ -945,13 +945,9 @@ function renderMultipleRemoteBlocks(remoteList) {
                 headerBlock.onclick = () => alert("You can't edit this Artifact!");
             }
 
-            // Auto-expand by plain <EXPAND> / <EX>
+            // Auto-expand only when the banner asks for it with <EXPAND> / <EX>.
+            // No tag means Start collapsed, including the last banner.
             if (autoExpandFlag) {
-                openLinkSection();
-            }
-
-            // Auto-expand the last one when not in editMode — skip gated sections
-            if (!editMode && idx === remoteList.length - 1 && !gatedExpand) {
                 openLinkSection();
             }
 
