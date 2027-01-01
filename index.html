@@ -24,7 +24,7 @@
 
     <!-- -->
     <link rel="stylesheet" href="./css/qrtag-theme-tokens.css?v=20260604e">
-    <link rel="stylesheet" href="./css/style.css?v=20270101f">
+    <link rel="stylesheet" href="./css/style.css?v=20270101g">
 
 </head>
 <body>
@@ -434,21 +434,7 @@
 
 
 <!-- Scroll Button (⬆️⬇️) -->
-<button id="scrollToggleBtn" onclick="toggleScroll()" style="
-  position: fixed;
-  bottom: 30px; /* Push up above logout */
-  right: 5px;
-  background: #212121;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 10px 16px;
-  font-size: 14px;
-  cursor: pointer;
-  z-index: 999;
-  display: none;
-  opacity: 0.6;   /* 🔥 40% transparent */
-">⬆️ Top</button>
+<button id="scrollToggleBtn" type="button" onclick="toggleScroll()" aria-label="Scroll to top">⬆️ Top</button>
 
 <!-- Logout Button -->
 <!--
@@ -732,14 +718,14 @@
 
 
 <script>
-    const QRTagAll_Ver_ = "10.68";
+    const QRTagAll_Ver_ = "10.69";
 </script>
 
 
 
 
 <!-- bump ?v= whenever JS changes to force browsers to load the new files -->
-<script src="./js/qr-utils.js?v=20270101e"></script>
+<script src="./js/qr-utils.js?v=20270101f"></script>
 <script src="./js/qr-cells.js?v=20270101a"></script>
 <script src="./js/qr-auth.js?v=20260704a"></script>
 <script src="./js/qr-fetch.js?v=20261231a"></script>
@@ -747,7 +733,7 @@
 <script src="./js/qr-edit.js?v=20260618b"></script>
 <script src="./js/qr-dashboard.js?v=20260613a"></script>
 <script src="./js/qr-ui.js?v=20270101a"></script>
-<script src="./js/qr-main.js?v=20270101a"></script>
+<script src="./js/qr-main.js?v=20270101b"></script>
 <!--   -->
 
 <!-- LOCAL DEV ONLY — do not deploy with file:// script tags (breaks claim/save on process.qrtagall.com)

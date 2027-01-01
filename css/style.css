@@ -15,11 +15,13 @@
             display: none;
             align-items: center;
             gap: 6px;
+            min-height: 30px;
+            box-sizing: border-box;
             padding: 6px 10px;
             background: #fff;
             color: var(--qr-theme, #005aab);
             border: 1px solid rgba(var(--qr-theme-rgb, 0, 90, 171), 0.2);
-            font-family: 'Segoe UI', sans-serif;
+            font-family: "Inter", "Segoe UI", system-ui, sans-serif;
             font-size: 13px;
             font-weight: 700;
             line-height: 1;
@@ -60,14 +62,17 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            min-height: 30px;
+            box-sizing: border-box;
             border: 1px solid rgba(var(--qr-theme-rgb, 0, 90, 171), 0.2);
             background: #fff;
             color: var(--qr-theme, #005aab);
             border-radius: 999px;
             padding: 6px 10px;
-            font: inherit;
+            font-family: "Inter", "Segoe UI", system-ui, sans-serif;
             font-size: 13px;
             font-weight: 700;
+            line-height: 1;
             box-shadow: 0 2px 8px rgba(16, 40, 28, 0.08);
             cursor: pointer;
         }
@@ -2415,17 +2420,27 @@ body.qrt-noheader #assetLinks {
     margin-top: 4px;
 }
 
+html.qrt-noheader,
 html:has(body.qrt-noheader),
 body.qrt-noheader {
     overflow: hidden;
     height: 100dvh;
+    overscroll-behavior: none;
+}
+
+body.qrt-noheader {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    padding-top: var(--qrtag-ribbon-bottom, 48px);
+    padding-bottom: 0;
 }
 
 body.qrt-noheader #mainContent {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - var(--qrtag-ribbon-bottom, 48px) - 58px);
-    max-height: calc(100dvh - var(--qrtag-ribbon-bottom, 48px) - 58px);
+    height: calc(100dvh - var(--qrtag-ribbon-bottom, 48px) - 52px);
+    max-height: calc(100dvh - var(--qrtag-ribbon-bottom, 48px) - 52px);
     margin-top: 8px;
     margin-bottom: 0;
     overflow: hidden;
@@ -3654,10 +3669,26 @@ body.qrt-page-themed .qrt-email-artifact-btn--message {
 }
 
 #scrollToggleBtn {
+    position: fixed;
     bottom: max(40px, calc(36px + env(safe-area-inset-bottom)));
     right: max(8px, env(safe-area-inset-right));
-    min-height: 44px;
-    padding: 12px 14px;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid rgba(var(--qr-theme-rgb, 0, 90, 171), 0.2);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--qr-theme, #005aab);
+    box-shadow: 0 2px 8px rgba(16, 40, 28, 0.08);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
 }
 
 .og-preview {

@@ -1346,6 +1346,7 @@ function syncNoHeaderPageLayout(hide) {
             panel.appendChild(scroller);
         }
         if (panel.style.display !== "none") panel.style.display = "flex";
+        if (typeof bindScrollToggleBtn === "function") bindScrollToggleBtn();
         return;
     }
 
@@ -1376,7 +1377,9 @@ function applyNoHeaderChrome(remoteList) {
     if (wrap) wrap.style.display = hide ? "none" : "";
     if (title) title.style.display = "";
     if (document.body) document.body.classList.toggle("qrt-noheader", hide);
+    if (document.documentElement) document.documentElement.classList.toggle("qrt-noheader", hide);
     syncNoHeaderPageLayout(hide);
+    if (typeof syncScrollToggleBtn === "function") syncScrollToggleBtn();
 }
 
 /**
@@ -2641,17 +2644,79 @@ function setZoomLevel(level) {
 
 /*********************** Scroll up/down ***********************/
 
-function toggleScroll() {
-    const halfway = document.documentElement.scrollHeight / 2;
-    const current = window.scrollY;
-
-    if (current < halfway) {
-        // Go to bottom
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-    } else {
-        // Go to top
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+function getQrPageScrollRoot() {
+    const inner = document.getElementById("qrtNoHeaderScroll");
+    if (document.body && document.body.classList.contains("qrt-noheader") && inner) {
+        return inner;
     }
+    return null;
+}
+
+function getQrPageScrollMetrics() {
+    const root = getQrPageScrollRoot();
+    if (root) {
+        const max = Math.max(0, root.scrollHeight - root.clientHeight);
+        return { root, current: root.scrollTop, max };
+    }
+    const doc = document.documentElement;
+    const current = window.scrollY || doc.scrollTop || document.body.scrollTop || 0;
+    const height = Math.max(doc.scrollHeight, document.body.scrollHeight);
+    const max = Math.max(0, height - window.innerHeight);
+    return { root: null, current, max };
+}
+
+function syncScrollToggleBtn() {
+    const btn = document.getElementById("scrollToggleBtn");
+    if (!btn) return;
+    const { current, max } = getQrPageScrollMetrics();
+    if (max < 24) {
+        btn.style.display = "none";
+        return;
+    }
+    const showTop = current >= max / 2;
+    btn.style.display = "block";
+    btn.textContent = showTop ? "⬆️ Top" : "⬇️ Bottom";
+    btn.setAttribute("aria-label", showTop ? "Scroll to top" : "Scroll to bottom");
+}
+
+function toggleScroll() {
+    const { root, current, max } = getQrPageScrollMetrics();
+    if (max < 24) {
+        syncScrollToggleBtn();
+        return;
+    }
+    const goTop = current >= max / 2;
+    if (root) {
+        root.scrollTo({ top: goTop ? 0 : root.scrollHeight, behavior: "smooth" });
+    } else {
+        window.scrollTo({ top: goTop ? 0 : document.body.scrollHeight, behavior: "smooth" });
+    }
+}
+
+function bindScrollToggleBtn() {
+    if (window.__qrScrollToggleBound) {
+        syncScrollToggleBtn();
+        return;
+    }
+    window.__qrScrollToggleBound = true;
+    const refresh = () => syncScrollToggleBtn();
+    window.addEventListener("scroll", refresh, { passive: true });
+    window.addEventListener("resize", refresh);
+    document.addEventListener(
+        "scroll",
+        (event) => {
+            if (event.target && event.target.id === "qrtNoHeaderScroll") refresh();
+        },
+        true
+    );
+    const main = document.getElementById("mainContent");
+    if (main && typeof MutationObserver !== "undefined") {
+        new MutationObserver(refresh).observe(main, { childList: true, subtree: true });
+    }
+    if (main && typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(refresh).observe(main);
+    }
+    refresh();
 }
 
 
