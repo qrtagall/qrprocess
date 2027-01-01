@@ -2665,7 +2665,35 @@ function getQrPageScrollMetrics() {
     return { root: null, current, max };
 }
 
+function syncMobilePageTitleSize() {
+    const root = document.documentElement;
+    const mobile = window.matchMedia("(max-width: 640px)").matches;
+    if (!mobile) {
+        root.style.removeProperty("--qrt-title-size");
+        root.style.removeProperty("--qrt-title-margin-top");
+        root.style.removeProperty("--qrt-title-margin-bottom");
+        document.body.classList.remove("qrt-title-compact");
+        return;
+    }
+    const { current } = getQrPageScrollMetrics();
+    const wasCompact = document.body.classList.contains("qrt-title-compact");
+    let progress = 0;
+    if (current <= 4) progress = 0;
+    else if (wasCompact || current >= 40) progress = 1;
+    else progress = Math.max(0, Math.min(1, current / 40));
+    const topSize = document.body.classList.contains("qrt-rnt-page") ? 24 : 20;
+    const minSize = 16;
+    const size = topSize - (topSize - minSize) * progress;
+    const marginTop = 30 - 10 * progress;
+    const marginBottom = 12 - 6 * progress;
+    root.style.setProperty("--qrt-title-size", `${size.toFixed(2)}px`);
+    root.style.setProperty("--qrt-title-margin-top", `${marginTop.toFixed(1)}px`);
+    root.style.setProperty("--qrt-title-margin-bottom", `${marginBottom.toFixed(1)}px`);
+    document.body.classList.toggle("qrt-title-compact", progress >= 0.98);
+}
+
 function syncScrollToggleBtn() {
+    syncMobilePageTitleSize();
     const btn = document.getElementById("scrollToggleBtn");
     if (!btn) return;
     const { current, max } = getQrPageScrollMetrics();

@@ -2480,11 +2480,18 @@ body.qrt-page-themed #assetTitle {
 @media (max-width: 640px) {
     body.qrt-page-themed #assetTitle,
     #assetTitle {
-        margin-top: 40px;
-        margin-bottom: 18px;
+        margin-top: var(--qrt-title-margin-top, 30px);
+        margin-bottom: var(--qrt-title-margin-bottom, 12px);
         padding-left: 6px;
         padding-right: 6px;
         line-height: 1.3;
+        transition: margin-top 0.16s ease, margin-bottom 0.16s ease;
+    }
+
+    body.qrt-page-themed .qrt-page-description,
+    .qrt-page-description {
+        font-size: var(--qrt-title-size, 20px);
+        transition: font-size 0.16s ease;
     }
 }
 
@@ -2613,10 +2620,10 @@ body.qrt-rnt-page .asset-banner.qrt-rnt-banner-closed .qrt-rnt-banner-label {
     color: #7a4318;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
     body.qrt-rnt-page #assetTitle,
     body.qrt-rnt-page .qrt-page-description {
-        font-size: 24px !important;
+        font-size: var(--qrt-title-size, 24px) !important;
     }
 }
 
