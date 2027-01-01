@@ -1622,6 +1622,36 @@ body {
     border-radius: 8px;
 }
 
+.qrt-share-qr {
+    color: var(--qr-theme, #184b39);
+}
+
+.qrt-qr-panel-modal {
+    position: relative;
+    width: min(360px, calc(100vw - 32px));
+    padding: 28px 16px 16px;
+    text-align: center;
+}
+
+.qrt-qr-panel-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background: transparent;
+    color: #334033;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#qrPanelModal #qrWrapper {
+    display: block;
+    margin: 0;
+}
+
 /* ID page — login / edit / logout action bar */
 body.qrt-nologin #sessionActionBar,
 #sessionActionBar[hidden] {
