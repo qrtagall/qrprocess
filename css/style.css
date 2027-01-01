@@ -1626,6 +1626,25 @@ body {
     color: var(--qr-theme, #184b39);
 }
 
+#mainContent .qrt-rnt-faq {
+    margin: 12px auto 8px;
+    text-align: center;
+    font-family: Inter, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+#mainContent .qrt-rnt-faq[hidden] {
+    display: none;
+}
+
+#mainContent .qrt-rnt-faq a {
+    color: var(--qr-theme, #184b39);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .qrt-qr-panel-modal {
     position: relative;
     width: min(360px, calc(100vw - 32px));

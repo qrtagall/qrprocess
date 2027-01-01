@@ -1399,6 +1399,16 @@ function applyNoLoginChrome(remoteList) {
     if (document.body) document.body.classList.toggle("qrt-nologin", hide);
 }
 
+/** RNT and RNTT pages show the RentTagAll FAQ link at the end of the page. */
+function syncRntFaqLink() {
+    const link = document.getElementById("rntFaqLink");
+    if (!link) return;
+    const id = typeof getQueryParam === "function" ? getQueryParam("id") : "";
+    const prefix = typeof getQrPrefixFromId === "function" ? getQrPrefixFromId(id) : "";
+    const show = prefix === "RNT" || prefix === "RNTT";
+    link.hidden = !show;
+}
+
 
 
 // Soft pastel HSL by number 1..100

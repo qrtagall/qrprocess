@@ -427,6 +427,9 @@ async function renderAssetPanel(id, prefetchedRemoteList) {
     if (typeof applyNoLoginChrome === "function") {
         applyNoLoginChrome(remoteList);
     }
+    if (typeof syncRntFaqLink === "function") {
+        syncRntFaqLink();
+    }
 
     renderMultipleRemoteBlocks(remoteList);
 

@@ -767,6 +767,9 @@ function renderMultipleRemoteBlocks(remoteList) {
         if (typeof applyNoLoginChrome === "function") {
             applyNoLoginChrome(remoteList);
         }
+        if (typeof syncRntFaqLink === "function") {
+            syncRntFaqLink();
+        }
 
         remoteList.forEach(({ email, storageType, assets, description, linkId, dataUnavailable }, idx) => {
             const artifactOwner = (email === sessionEmail);

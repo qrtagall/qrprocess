@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RentTagAll FAQ — Residential Society</title>
+  <meta name="description" content="Comprehensive RentTagAll FAQ for residential societies: technical, business, governance, fairness, operations, and legal questions.">
+  <style>
+    :root {
+      --navy: #0D1B2A;
+      --navy2: #14304F;
+      --blue: #0077CC;
+      --teal: #0B9A6A;
+      --orange: #D9890B;
+      --ink: #1A2332;
+      --muted: #5B6B7C;
+      --line: #D9E2EC;
+      --cream: #F4F7FB;
+      --white: #FFFFFF;
+      --soft-blue: #E8F2FB;
+      --soft-teal: #E6F6EF;
+      --soft-orange: #FFF4E0;
+      --shadow: 0 8px 24px rgba(13, 27, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Calibri, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.55;
+    }
+    a { color: var(--blue); }
+    header {
+      background: var(--navy);
+      color: #fff;
+      border-bottom: 4px solid var(--orange);
+    }
+    .wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+    .brand img { width: 52px; height: 52px; border-radius: 50%; background: #000; }
+    .brand strong { display: block; letter-spacing: 0.08em; color: var(--orange); font-size: 0.95rem; }
+    .brand span { color: #A8B8C8; font-size: 0.9rem; }
+    .top-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .top-links a {
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+    }
+    .hero { padding: 18px 0 28px; }
+    .kicker {
+      color: #7DDBB4;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+    }
+    h1 { margin: 8px 0 10px; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; }
+    .hero p { margin: 0; max-width: 760px; color: #D5DEE8; font-size: 1.05rem; }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 247, 251, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+    }
+    .search-row { display: flex; gap: 10px; align-items: center; }
+    #q {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font: inherit;
+      background: #fff;
+    }
+    .count { color: var(--muted); white-space: nowrap; font-size: 0.95rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .notice {
+      margin: 22px 0 8px;
+      background: var(--soft-orange);
+      border: 1px solid #F0D7A8;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .notice strong { color: #8A5A00; }
+    main { padding: 8px 0 48px; }
+    section { margin-top: 28px; }
+    section h2 {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: 1.35rem;
+    }
+    .lead { margin: 0 0 14px; color: var(--muted); }
+    details {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 0 0 10px;
+      box-shadow: var(--shadow);
+    }
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 14px 44px 14px 16px;
+      font-weight: 700;
+      color: var(--navy);
+      position: relative;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      position: absolute;
+      right: 16px;
+      top: 12px;
+      color: var(--orange);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+    details[open] summary::after { content: "–"; }
+    .answer { padding: 0 16px 16px; color: #2C3A4A; }
+    .answer p { margin: 0 0 8px; }
+    .answer ul { margin: 6px 0 8px 18px; padding: 0; }
+    .answer li { margin: 4px 0; }
+    .empty {
+      display: none;
+      background: #fff;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+    footer {
+      background: var(--navy);
+      color: #C9D6E5;
+      padding: 28px 0;
+    }
+    footer a { color: #F0C36A; }
+    footer p { margin: 0 0 8px; }
+    @media (max-width: 720px) {
+      .top { align-items: flex-start; flex-direction: column; }
+      .search-row { flex-direction: column; align-items: stretch; }
+      .count { white-space: normal; }
+    }
+    @media print {
+      .toolbar, .top-links, .chips { display: none; }
+      details { break-inside: avoid; box-shadow: none; }
+      details:not([open]) .answer { display: block; }
+      header, footer { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <a class="brand" href="#top">
+          <img src="assets/Logo_round_sm.png" alt="QRTagAll">
+          <span><strong>RENTTAGALL</strong>Powered by QRTagAll</span>
+        </a>
+        <div class="top-links">
+          <a href="https://process.qrtagall.com/?id=RNT_20261104124350091_b764bfde">Live RNT example</a>
+          <a href="https://qrtagall.com/privacy.html">Privacy</a>
+          <a href="mailto:RentTagAll@gmail.com">Contact</a>
+        </div>
+      </div>
+      <div class="hero" id="top">
+        <div class="kicker">Residential society FAQ</div>
+        <h1>Questions residents, seekers, and the RWA usually ask.</h1>
+        <p>About the service, governance, fairness, business, operations, legal, and technical notes for a society rental board. Listing fees stay flexible and are agreed with the RWA.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="wrap">
+      <div class="search-row">
+        <input id="q" type="search" placeholder="Search fee, privacy, pause, or agent" aria-label="Search FAQ">
+        <div class="count" id="count"></div>
+      </div>
+      <div class="chips" id="chips" role="toolbar" aria-label="FAQ categories"></div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="notice">
+      <strong>Please read first.</strong>
+      This page explains how RentTagAll is meant to work for a residential society. It is an operating guide. It is not a rent agreement, a society bye-law, or legal advice. Where a point depends on local law or a signed society decision, the RWA should confirm it before go-live.
+    </div>
+
+    <section data-cat="start">
+      <h2>A) About the service</h2>
+      <p class="lead">What RentTagAll is, who uses it, and where to see a live board.</p>
+
+      <details data-q>
+        <summary>What is RentTagAll?</summary>
+        <div class="answer">
+          <p>RentTagAll is a society rental board. It is a proprietorship under registration no. UDYAM-KR-02-0140964. A printed RNT tag opens one society page. Seekers see approved vacant-flat advertisements. Owners request a listing through a Google Form. The society operator reviews the request before it goes live.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Who is this for?</summary>
+        <div class="answer">
+          <p>Flat owners and authorised agents who want to advertise a vacant flat. Seekers who want a current list for that society. RWA office-bearers and nominated operators who approve listings, set local rules, and keep records.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How is RentTagAll related to QRTagAll?</summary>
+        <div class="answer">
+          <p>QRTagAll provides the QR page, scan link, and page hosting. RentTagAll is the rental use of that platform: society hub, flat pages, listing form, operator review, and payment for the advertisement window. Public QRTagAll policy pages remain at <a href="https://qrtagall.com/privacy.html">privacy</a> and <a href="https://qrtagall.com/terms.html">terms</a>.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What does a seeker see?</summary>
+        <div class="answer">
+          <p>The society name and notes, then each flat slot. An approved listing shows the advertisement title, description, photos the owner chose to share, and the contact line written for seekers. Empty slots stay marked unavailable until a listing is approved.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Is there a live example?</summary>
+        <div class="answer">
+          <p>Yes. Trinity Sunrise Apartment uses this RNT tag: <a href="https://process.qrtagall.com/?id=RNT_20261104124350091_b764bfde">process.qrtagall.com/?id=RNT_20261104124350091_b764bfde</a>. At the time this FAQ was prepared, the page showed one listed flat, 2BHK · 1050 sq ft · ₹25,000, and the other slots as unavailable. The printed tag stays the same when that list changes.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Do seekers need an app or a login?</summary>
+        <div class="answer">
+          <p>A phone camera or any QR scanner is enough. The society page opens in the browser. Seekers can also open the shared link. They do not create a RentTagAll account to read an approved advertisement.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Can the society page appear in another language?</summary>
+        <div class="answer">
+          <p>The QRTagAll process page can offer a language choice when that page group is set up with more than one language. The advertisement text itself stays in the language the owner and operator published. A society that wants Hindi, Kannada, or another language on the listing should agree that with the operator before launch.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Where do we write for help?</summary>
+        <div class="answer">
+          <p>Write to <a href="mailto:RentTagAll@gmail.com">RentTagAll@gmail.com</a>. For QRTagAll privacy questions, the published contact is <a href="mailto:qrtagall@gmail.com">qrtagall@gmail.com</a>.</p>
+        </div>
+      </details>
+    </section>
+
+    <section data-cat="governance">
+      <h2>B) Governance</h2>
+      <p class="lead">Who may list, who approves, and what the RWA can hold back.</p>
+
+      <details data-q>
+        <summary>Who may list a flat?</summary>
+        <div class="answer">
+          <p>Owners, and agents the owner authorises. The society may add a local rule, for example that the person listing must be on the society’s owner or tenant record. The operator uses the form’s internal details to check that request before publishing.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Who approves a listing before the public sees it?</summary>
+        <div class="answer">
+          <p>A nominated operator, working for the society. A new request waits in the operator inbox until Approve. Later edits wait for Approve Updates. Seekers see only what has been approved and is still active.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What can the RWA control?</summary>
+        <div class="answer">
+          <p>Who may list, what goes live, what stays hidden, when a listing comes down, who operates the board, the fee table, promotional windows, photo standards, and whether a listing is held or removed. The public page is an advertisement, not a member directory.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What may an operator do?</summary>
+        <div class="answer">
+          <p>The operator reviews the request, may correct the public title or description, assigns a flat slot, and can Approve, Approve Updates, Hold, Activate, Unapprove, Swap, or Delete. Blue inbox fields are the operator’s working fields. Payment and owner facts stay as information from the form.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Can an owner pause or close without waiting for the operator?</summary>
+        <div class="answer">
+          <p>New society setups usually allow the owner’s Disable choice to place the ad On Hold, and the Close choice to remove it, without a separate Execute. Enable after a pause still goes through review when the listing is paid. The society can tighten this so every change waits for the operator. The owner still receives the form-change email.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What local rules should the society publish?</summary>
+        <div class="answer">
+          <p>The society publishes the rules it chooses. That can include who may list, photo standards, truthful rent and deposit, and how a complaint is raised. The owner has their own choice whether to disclose the tariff amount, which contact or agent to name, and the mode of communication, such as email, call, or WhatsApp. Operators then apply the same published note to every request.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Who can see operator records?</summary>
+        <div class="answer">
+          <p>Society operators and RentTagAll administrators. The operator sheet holds request history, payment references, owner email, and internal review notes. Seekers see the public page only. Operators can edit the working inbox fields. Configuration used to run the society stays with administrators.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How is an operator added or removed?</summary>
+        <div class="answer">
+          <p>The RWA nominates the operator email, and RentTagAll authorisation is needed to update operator details. Adding that address gives the person access to the society operator sheet and a welcome note. Removing the address takes that access away and sends one notice. Access that was shared by hand, and administrator accounts, are left in place unless separately changed.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What if the operator edits the advertisement text?</summary>
+        <div class="answer">
+          <p>The public page shows the approved text. The owner is emailed that the operator modified details, and the new text is shown. The owner’s later edit link opens with that text. If the owner then changes the field, the owner’s new text waits for review. Automatic formatting alone is not treated as an operator edit.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Can the RWA remove a listing that breaks society rules?</summary>
+        <div class="answer">
+          <p>Yes. The operator can Hold, Unapprove, or Delete a listing. Use Hold when the ad should leave the public slot but the request may return. Use Delete when the advertisement should close. The form response history is kept for the society record.</p>
+        </div>
+      </details>
+    </section>
+
+    <section data-cat="fairness">
+      <h2>C) Fairness</h2>
+      <p class="lead">Same rules for owners, honest use of free windows, and equal treatment of seekers.</p>
+
+      <details data-q>
+        <summary>How is the same fee applied to every owner?</summary>
+        <div class="answer">
+          <p>One society form carries one fee table. Owners who choose the same listing window see the same amount, unless the RWA has published a waiver, a sponsored window, or a promotional period that applies to a defined group. Private side deals for a cheaper unpublished fee undermine the board.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How are free promotional listings kept fair against paid listings?</summary>
+        <div class="answer">
+          <p>Promotion is disclosed on the form as a window that may pause if the paid queue is full. Paid listings are the reserved capacity when slots are scarce. The operator should apply that published rule, not a personal preference, when a promotional ad must wait.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Can an owner use Promotion again on the same listing?</summary>
+        <div class="answer">
+          <p>A repeat Promotion edit on the same response does not start a new free period. Days already left stay as they are. The owner is told that Promotion cannot be used multiple times. A fresh new response can still choose Promotion, including from a person who used it before.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How is a flat slot assigned?</summary>
+        <div class="answer">
+          <p>The operator assigns an available slot when approving. The public page then shows that advertisement on the chosen slot. A society should publish a simple assignment rule, for example first approved request to the next free slot, so owners can see that placement is administrative.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What if two owners want the same display position?</summary>
+        <div class="answer">
+          <p>Slots are display positions on one society page, not a ranking of rent or prestige, unless the RWA publishes a different order. If a society wants a fixed order, write that rule before launch. Swap exists so the operator can correct a wrong assignment without creating a second public ad.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Are agents treated the same as owners?</summary>
+        <div class="answer">
+          <p>An agent may list only when the owner authorises it, and only if society rules allow agents. The same review, fee table, and content standards apply. The public contact is the contact the listing chooses to publish. Internal owner details stay with the operator for verification.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Do seekers all see the same board?</summary>
+        <div class="answer">
+          <p>Yes. The society page is public to anyone with the tag or the link. There is no private seeker list and no paid seeker priority on the board. Sharing the link by WhatsApp, email, or print does not change the listings.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What listing content should be refused?</summary>
+        <div class="answer">
+          <p>Refuse or hold an advertisement that is untrue, uses another person’s photos without right, publishes a flat the person cannot let, includes unlawful conditions, or breaks a written society rule. The operator should record the reason and tell the owner what must change before a fresh review.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How should a complaint be handled?</summary>
+        <div class="answer">
+          <p>The society should name one complaint path, usually the operator email or the RWA office. A complaint can cover a false rent, a stale ad, a privacy leak, or unfair refusal. The operator checks the request record, corrects or holds the listing if needed, and replies to the complainant. Repeated issues go to the RWA.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Does unused paid time carry forward on renewal?</summary>
+        <div class="answer">
+          <p>Yes. A new payment adds its tenure to the days still left. That keeps a careful owner from losing paid days merely because they renewed early. A lapsed listing starts the new window from the payment day.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Must listing rules avoid unlawful discrimination?</summary>
+        <div class="answer">
+          <p>Yes. An owner may describe the flat and state a genuine occupancy preference that the law allows. The society and the operator must still refuse content or decisions that discriminate on a ground prohibited by applicable law. When in doubt, the RWA should take advice before publishing a preference rule.</p>
+        </div>
+      </details>
+    </section>
+
+    <section data-cat="business">
+      <h2>D) Business and finance</h2>
+      <p class="lead">Why a society board exists, who pays, and how commercial terms stay flexible.</p>
+
+      <details data-q>
+        <summary>Why should a society run its own rental board?</summary>
+        <div class="answer">
+          <p>Visitors, relatives, and walk-ins already look at the society. One official page gives them the current vacant flats, the rent and size the owner chose to publish, and the contact the owner chose. The RWA keeps approval and local rules. Owners get a dignified listing without posting household details on an open classified site.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Who pays the listing fee?</summary>
+        <div class="answer">
+          <p>That is a society decision. Common models are: the resident pays, the RWA sponsors the board, a shared service split with RentTagAll, or a hybrid that starts promotional and later charges. The FAQ and the proposal decks leave the rupee amount open until the RWA sets it.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Are listing fees fixed by RentTagAll?</summary>
+        <div class="answer">
+          <p>The society fee table is agreed between the RWA and RentTagAll. Labels can change, for example from <code>1M</code> to <code>1 Month</code>. After an approved change, unpaid payment links are replaced so they match the new amount. Already paid rows stay as they were paid.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What listing windows can an owner choose?</summary>
+        <div class="answer">
+          <p>The usual set is 1 month, 3 months, 6 months, till rented, and promotional. A society may rename these windows. A timed window ends when its days run out unless it is renewed. Till rented stays live until the owner or operator closes it. Promotion is the free or courtesy window.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What commercial models can the RWA choose?</summary>
+        <div class="answer">
+          <ul>
+            <li><strong>Resident-paid:</strong> owners pay the listing fee. The RWA may keep collections as corpus income.</li>
+            <li><strong>Shared service:</strong> a written split with RentTagAll, reviewed after the pilot.</li>
+            <li><strong>RWA-sponsored:</strong> the society funds the board. Members list free or for a token fee.</li>
+            <li><strong>Hybrid:</strong> a promotional launch, then paid plans.</li>
+          </ul>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Can the society earn from the board?</summary>
+        <div class="answer">
+          <p>Yes, if the RWA chooses a paid or hybrid model and records the income under its own accounts. RentTagAll does not set a compulsory society profit. Any split with RentTagAll should be written down before live charging starts.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What is a promotional listing?</summary>
+        <div class="answer">
+          <p>Promotion is the launch or courtesy window. The usual fee is zero, so payment is not required and approval can proceed on that basis. The form notes that a promotional link may pause if the paid queue is full. The free period starts on a new response and lasts for the society’s promotion duration.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Can the RWA change a fee after owners have started listing?</summary>
+        <div class="answer">
+          <p>A fee change needs approval from RentTagAll as well. The RWA cannot independently change an arbitrary pricing list. After an approved change, a new form submit reads the current fees. Unpaid links that no longer match are replaced, and the owner is sent the new payment page. A paid listing keeps the amount already collected for that payment.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Does RentTagAll take brokerage on the monthly rent?</summary>
+        <div class="answer">
+          <p>No. RentTagAll does not take brokerage on the monthly rent. It is an advertisement board for the society. The listing fee, if any, is for the advertisement window. Monthly rent, deposit, notice period, and any brokerage between owner, tenant, or agent stay between those parties and must follow the society’s own rules and applicable law.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Is GST required?</summary>
+        <div class="answer">
+          <p>No. As per the registration clause of the proprietorship and its earning bracket, GST is not included.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What should a business pilot include?</summary>
+        <div class="answer">
+          <p>Open the board, nominate operators, print the RNT tag, and invite owners with vacant flats. Keep the first window free or nominal. At about 30 days, decide whether to move to paid windows. At about 90 days, review listings, privacy comfort, seeker feedback, and income. QR posters stay the same through that change.</p>
+        </div>
+      </details>
+    </section>
+
+    <section data-cat="operations">
+      <h2>E) Operations</h2>
+      <p class="lead">How a listing starts, how it is managed, and what the operator does day to day.</p>
+
+      <details data-q>
+        <summary>How does an owner start a listing?</summary>
+        <div class="answer">
+          <p>The owner opens the society form from the page, the RWA, or the request email. They describe the flat, add photos, write the public contact, choose a listing window, and submit Enable. They then receive the request email, the edit link, and a payment link if the window is paid. The ad goes live only after payment where required and operator approval.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How does an owner edit a live listing?</summary>
+        <div class="answer">
+          <p>The owner uses the edit link from the form email. They can change rent, photos, description, or contact. If the listing is paid and still active, they can choose Update Info to edit without a new charge. The change waits for Approve Updates unless a self-apply rule covers that choice.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What should the owner do when the flat is rented or talks are underway?</summary>
+        <div class="answer">
+          <p>Choose Disable to pause while negotiating, or Close when the flat is taken. The public slot returns to unavailable. The printed society tag stays in place. If the owner forgets, tenure expiry or an operator Hold or Delete can take a stale ad down.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What if the payment link does not arrive?</summary>
+        <div class="answer">
+          <p>Ask the owner to check the spam folder as well as the inbox. The form tells owners that the payment link is sent by email and mobile. The operator can resend or share the current unpaid link from the society record. A missing SMS usually means the mobile number was not valid; the email link is still created.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Does the operator need any app or dashboard?</summary>
+        <div class="answer">
+          <p>No. The operator is shared a Google Sheet with certain privileges. That sheet is used to review requests and manage listings.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What does the operator do in ordinary weeks?</summary>
+        <div class="answer">
+          <p>Watch the request mailbox, sync the inbox, review yellow changed fields, correct title or description if needed, assign a free slot, and Execute the chosen action. Check that public contact details are the ones the owner meant to publish. Keep promotional and paid requests to the written society rule.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Where should the printed RNT tag be placed?</summary>
+        <div class="answer">
+          <p>Put it where seekers already pause: the gate, the notice board, the clubhouse, or the estate office. One clear poster is better than many conflicting notices. Because the link does not change, the same poster continues to work after listings open, pause, or close.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What happens after a listing expires?</summary>
+        <div class="answer">
+          <p>The advertisement goes On Hold and leaves the live slot. The owner is invited to renew. If the society’s auto-delete period passes with no renewal, the listing is deleted from the board and the unpaid renewal link is cancelled. The history row remains for the operator.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Can a held listing come back?</summary>
+        <div class="answer">
+          <p>Yes, if the listing is still within its paid or promotional days, or after a renewal. The owner can request Enable, or the operator can Activate. A listing the owner closed is a fresh request path, not a simple resume.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How does a society start?</summary>
+        <div class="answer">
+          <p>The RWA agrees to host the board, names operator emails, confirms slot count, and chooses a pilot fee rule. RentTagAll creates the society form, hub tag, and flat pages. The society prints the tag, tells owners where the form is, and reviews the first requests before widening the invitation.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What should be reviewed after 30 and 90 days?</summary>
+        <div class="answer">
+          <p>Count live listings, paused ads, seeker scans or page views, complaints, and whether private details stayed off the public page. At 30 days, decide the tariff. At 90 days, decide whether to keep, tune, or pause the board, and whether any income matches the written model.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Who receives the payment receipt?</summary>
+        <div class="answer">
+          <p>After Razorpay confirms payment, the applicant and the society operator email receive the PDF receipt. The receipt records amount, payment ID, tenure, and society. Keep that receipt with the society accounts if the RWA collects or shares the fee.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What if the form or page is unavailable?</summary>
+        <div class="answer">
+          <p>Ask the owner to retry, then write to <a href="mailto:RentTagAll@gmail.com">RentTagAll@gmail.com</a> with the society name and the RNT ID. Do not collect listing details on an informal personal chat if that would put household data outside the agreed form and operator record.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How is a wrong slot corrected?</summary>
+        <div class="answer">
+          <p>The operator uses Swap to move an approved advertisement to another slot. The public titles update. Owners should be told if the move changes the banner they expected to show seekers.</p>
+        </div>
+      </details>
+    </section>
+
+    <section data-cat="legal">
+      <h2>F) Legal, privacy, and records</h2>
+      <p class="lead">Responsibility, personal data, retention, consent, and the limits of this board.</p>
+
+      <details data-q>
+        <summary>Is this FAQ legal advice?</summary>
+        <div class="answer">
+          <p>This FAQ is an operating explanation for societies considering RentTagAll. It is not legal advice, not a privacy policy, and not a contract. The published QRTagAll terms and privacy policy, the society’s bye-laws, and applicable Indian law govern the actual relationship. The RWA should take advice where a listing rule, fee, or data request is uncertain.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Is RentTagAll a party to the rent agreement?</summary>
+        <div class="answer">
+          <p>The board introduces a seeker to an approved advertisement. Rent, deposit, possession, police verification, and the rent agreement remain between owner and tenant, and any agent they appoint. RentTagAll does not sign the lease and does not hold the deposit.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Who is responsible for the accuracy of a listing?</summary>
+        <div class="answer">
+          <p>The person who submits the form is responsible for the truth of the rent, size, photos, availability, and contact. The operator reviews before publish and may correct or refuse. Seekers should still inspect the flat and complete their own checks before paying any amount to an owner or agent.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What personal data is collected?</summary>
+        <div class="answer">
+          <p>The listing form collects the details needed to review and run the advertisement: Google email, mobile number, owner or agent identity used for verification, flat identification, advertisement content, media, public contact, tenure, and later payment references. QRTagAll’s wider privacy policy also covers Google sign-in used for QR ownership. Society listing records are operational data for that board.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What stays off the public page?</summary>
+        <div class="answer">
+          <p>Internal owner or agent contact, flat number used for verification, payment record, and pause or close requests stay with the operator unless the owner chooses to publish a contact line for seekers. The public page should show the advertisement, chosen photos, and that published contact. Operators should not copy internal emails or phone numbers onto the page by habit.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Are published photos still reachable after an ad comes down?</summary>
+        <div class="answer">
+          <p>Approval shares published photos, videos, audio, and PDFs so anyone with the file link can view them. That file sharing is not automatically removed when the ad is unapproved or deleted. Owners should upload only media they are willing to have seen, and should avoid identity documents, children’s faces, or images of neighbours. If a file must be closed, the operator or file owner needs to change that file’s sharing.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How long are listing records kept?</summary>
+        <div class="answer">
+          <p>A deleted advertisement is closed on the public board, and the form response is kept as history with a deleted date. Payment receipts and request mail remain part of the society operating record. QRTagAll’s privacy policy describes Google account data, session tokens, and how a person can ask for registry cleanup. A society that wants a shorter local retention period should agree it in writing before launch.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How can a person ask for correction or deletion?</summary>
+        <div class="answer">
+          <p>An owner can edit the form while the response remains editable, or ask the operator to correct, hold, or close the listing. For QRTagAll account or registry data, the privacy policy points to <a href="mailto:qrtagall@gmail.com">qrtagall@gmail.com</a>. RentTagAll listing questions can go to <a href="mailto:RentTagAll@gmail.com">RentTagAll@gmail.com</a>. The society should also accept a written request at the RWA office.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What does the owner consent to on the form?</summary>
+        <div class="answer">
+          <p>The form includes a required consent step before submit. By sending the form, the owner asks the society board to review the advertisement and, if approved, to publish the chosen public content. Internal verification fields are collected for that review. Owners should read the form notice and the privacy policy before submitting household information.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Which laws and society rules still apply?</summary>
+        <div class="answer">
+          <p>Society bye-laws, the Transfer of Property rules that apply to the lease, consumer and advertising duties for truthful listings, and India’s data-protection duties for personal data all continue to apply. If the building or project is covered by RERA, project disclosures remain the promoter’s duty. This board does not replace those duties. Tax treatment of any listing income is for the society’s accountant.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Are residents charged real money during a demo?</summary>
+        <div class="answer">
+          <p>Residents are charged only after the RWA and RentTagAll agree the live tariff. Any earlier demo amount is not the resident fee. Live charging should start only with that agreed fee table and a working receipt path.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What about photos of residents, children, or documents?</summary>
+        <div class="answer">
+          <p>Upload only images needed to show the vacant flat. Leave out identity cards, sale deeds, children’s faces, neighbour faces, vehicle numbers, and anything that identifies another household. If a photo includes a person, the owner needs the right to publish it. The operator should hold a listing that ignores this rule.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Can a seeker rely on the page as proof the flat is still free?</summary>
+        <div class="answer">
+          <p>The page shows the last approved state. A flat can be taken between a scan and a visit. Seekers should confirm availability with the published contact. Owners should pause or close promptly so the board stays fair to the next seeker.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Which policy pages apply?</summary>
+        <div class="answer">
+          <p>QRTagAll publishes <a href="https://qrtagall.com/privacy.html">https://qrtagall.com/privacy.html</a> and <a href="https://qrtagall.com/terms.html">https://qrtagall.com/terms.html</a>. Those pages cover the QR platform. This FAQ adds the society listing practice: form review, public versus internal fields, fees, and operator duties. If a later society agreement differs, that written agreement should be read with these pages.</p>
+        </div>
+      </details>
+    </section>
+
+    <section data-cat="technical">
+      <h2>G) Technical</h2>
+      <p class="lead">Tags, pages, forms, photos, payments, and how the board stays current.</p>
+
+      <details data-q>
+        <summary>What is an RNT tag?</summary>
+        <div class="answer">
+          <p>An RNT tag is a RentTagAll QR identity. The society hub ID begins with <code>RNT_</code>. Scanning it opens <code>https://process.qrtagall.com/?id=</code> plus that ID. Child flat pages are linked under the same hub, so one printed tag can show the whole vacancy list.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Why does the page show unavailable flats as well as live ads?</summary>
+        <div class="answer">
+          <p>The board is a fixed set of slots created for that society. A slot with no approved listing stays visible as unavailable. That tells a seeker the board is working, and that the slot is free for a later approved ad. It does not publish a household’s private details.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Must the society reprint the QR when a listing changes?</summary>
+        <div class="answer">
+          <p>The printed RNT tag keeps the same ID and the same link. Approving, editing, pausing, or closing a listing updates the page behind that tag. Reprint only if the physical poster is damaged or the society wants a new design.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How many flats can one society board hold?</summary>
+        <div class="answer">
+          <p>Typically the board is sized at a 1:30 ratio of the society’s total flats. A larger number of slots may cause a slow response on the web page. The live Trinity Sunrise example uses 6 slots.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What does the owner submit on the form?</summary>
+        <div class="answer">
+          <p>The society form collects the advertisement title, the flat description, media, the public contact line for seekers, owner or agent details used for verification, the Google email address, a mobile number, the listing window, and whether the owner wants the ad enabled, paused, or closed. A consent step is part of the form. Exact question labels follow the society form in use.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Where do uploaded photos stay before approval?</summary>
+        <div class="answer">
+          <p>The text information is stored in QRTagAll. Selected media can stay in the owner’s Google Drive if that option is chosen. A seeker cannot open those files from the public page until the operator approves the listing.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>When do photos become visible to seekers?</summary>
+        <div class="answer">
+          <p>On Approve or Approve Updates, published photos, videos, audio, and PDFs are set so anyone with the file link can view them. Other file types and folders are left private. If a file sits in the owner’s own Drive, only the owner can share it; the operator record then notes which links visitors cannot open.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How is a paid listing window started?</summary>
+        <div class="answer">
+          <p>Paid listing windows start only on the basis of mutual agreement between the RWA and QRTagAll / RentTagAll. After a paid tenure is submitted or edited, RentTagAll creates a Razorpay payment link. The link is emailed to the Google Form email address. If the mobile number is valid, Razorpay can also send the link by SMS. A free promotional window needs no payment. Update Info on an already paid and still active listing also needs no new payment.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How is payment confirmed?</summary>
+        <div class="answer">
+          <p>RentTagAll records the payment only after Razorpay confirms that the payment link is paid. The owner and the operator email then receive a receipt with the amount, payment ID, tenure, and society. Each payment ID is credited once. If Razorpay shows the link paid and the society record is still open, the operator can reconcile that row.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What is Update Info?</summary>
+        <div class="answer">
+          <p>Update Info is a zero-fee form choice used only to edit a listing that is already paid and still active. It sends no payment link. Tenure and active days stay as they are. It is not applied to a new, unpaid, or expired listing.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>How are listing days counted?</summary>
+        <div class="answer">
+          <p>A timed window such as 1 month, 3 months, or 6 months adds those days to any days still left. Example: 10 days left plus a 30-day renewal becomes 40 days. If the listing has already lapsed, the new window starts from the payment day. “Till rented” has no expiry date. A promotional window uses the society’s promotion duration, 29 days by default, counted from the first submit of a new response.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>What happens when active days reach zero?</summary>
+        <div class="answer">
+          <p>An active timed advertisement goes On Hold. The owner is emailed, with operators in copy, and can renew. If it is still not renewed after the auto-delete period, 7 days by default, the listing is deleted from the public board. A hold made by the operator or the owner is kept; that hold is not auto-deleted. A manual Activate stops the expiry path for that listing.</p>
+        </div>
+      </details>
+      <details data-q>
+        <summary>Where is the public page hosted?</summary>
+        <div class="answer">
+          <p>Society and flat pages open on <code>process.qrtagall.com</code>. The master registry stores the QR ID and the link to that page’s data. RentTagAll society pages in the current setup use QRTagAll storage. Seekers only need the public page URL.</p>
+        </div>
+      </details>
+    </section>
+
+    <div class="empty" id="empty">No question matches that search. Try fee, privacy, pause, operator, or agent.</div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>RentTagAll</strong> · residential society rental board · Powered by QRTagAll</p>
+      <p>Live example: <a href="https://process.qrtagall.com/?id=RNT_20261104124350091_b764bfde">Trinity Sunrise Apartment</a></p>
+      <p>Write to <a href="mailto:RentTagAll@gmail.com">RentTagAll@gmail.com</a> · Privacy: <a href="https://qrtagall.com/privacy.html">qrtagall.com/privacy.html</a></p>
+    </div>
+  </footer>
+
+  <script type="application/ld+json" id="faq-ld"></script>
+  <script>
+    const cats = [
+      ["all", "All"],
+      ["start", "A About"],
+      ["governance", "B Governance"],
+      ["fairness", "C Fairness"],
+      ["business", "D Business"],
+      ["operations", "E Operations"],
+      ["legal", "F Legal"],
+      ["technical", "G Technical"]
+    ];
+    const chips = document.getElementById("chips");
+    const q = document.getElementById("q");
+    const count = document.getElementById("count");
+    const empty = document.getElementById("empty");
+    let active = "all";
+
+    cats.forEach(([id, label]) => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.type = "button";
+      b.dataset.cat = id;
+      b.textContent = label;
+      b.setAttribute("aria-pressed", id === "all" ? "true" : "false");
+      b.addEventListener("click", () => {
+        active = id;
+        [...chips.children].forEach(el => el.setAttribute("aria-pressed", el.dataset.cat === id ? "true" : "false"));
+        filter();
+      });
+      chips.appendChild(b);
+    });
+
+    function filter() {
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      let total = 0;
+      document.querySelectorAll("section[data-cat]").forEach(section => {
+        const catOk = active === "all" || section.dataset.cat === active;
+        let sectionShown = 0;
+        section.querySelectorAll("details[data-q]").forEach(item => {
+          total += 1;
+          const text = item.textContent.toLowerCase();
+          const ok = catOk && (!term || text.includes(term));
+          item.hidden = !ok;
+          if (ok) {
+            shown += 1;
+            sectionShown += 1;
+            if (term) item.open = true;
+          }
+        });
+        section.hidden = sectionShown === 0;
+      });
+      count.textContent = shown + " of " + total + " questions";
+      empty.style.display = shown ? "none" : "block";
+    }
+
+    q.addEventListener("input", filter);
+    filter();
+
+    const entities = [...document.querySelectorAll("details[data-q]")].map(item => ({
+      "@type": "Question",
+      name: item.querySelector("summary").textContent.trim(),
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.querySelector(".answer").innerText.trim()
+      }
+    }));
+    document.getElementById("faq-ld").textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: entities
+    });
+  </script>
+</body>
+</html>
