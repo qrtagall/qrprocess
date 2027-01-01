@@ -1472,9 +1472,10 @@ function renderThumbnailGrid(thumbnails) {
                 gap:6px 8px; padding:6px 0; margin-top:6px; align-items:flex-start;">
       ${thumbnails.map(item => {
         const name = item.name || "";
-        const isVideo = /\.(mp4|webm|mov|avi|mkv)$/i.test(name);
+        const isVideo = item.type === "video" || /\.(mp4|webm|mov|avi|mkv)$/i.test(name);
         const thumb = item.thumb || item.thumbnailLink || item.iconLink || "";
         const link = item.link || item.webViewLink || "#";
+        const previewType = isVideo ? "VIDEO" : "FILE";
 
         // Extract short display name (no extension)
         const caption = truncateEllipsis(baseNameNoExt(name), 18);
@@ -1492,7 +1493,7 @@ function renderThumbnailGrid(thumbnails) {
         return `
           <div style="width:100px; text-align:center; position:relative;">
             <a href="javascript:void(0);"
-               onclick="openPreviewModal('${link}')"
+               onclick="openPreviewModal('${link}', '${previewType}')"
                style="text-decoration:none; display:inline-block;">
               <div style="position:relative;">
                 <img src="${displayThumb}"

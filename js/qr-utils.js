@@ -736,8 +736,9 @@ function buildDriveFilePreviewHtml(fileId, opts = {}) {
     const previewUrl = driveFilePreviewUrl(fileId);
     const thumbUrl = driveFileThumbUrl(fileId);
     const encView = encodeURIComponent(viewUrl);
-    const mobile = prefersExternalDocPreview();
-    const label = opts.label || "Drive file";
+    const video = opts.media === "video";
+    const mobile = prefersExternalDocPreview() && !video;
+    const label = opts.label || (video ? "Drive video" : "Drive file");
     const openLabel = opts.openLabel || "Open in Drive";
 
     if (mobile) {
@@ -2960,7 +2961,15 @@ function openPreviewModal(url, type = "auto") {
 
     let html = "";
 
-    if (typeUpper.includes("FILE") && /drive\.google\.com/.test(url) && fileId) {
+    if (typeUpper === "VIDEO" && /drive\.google\.com/.test(url) && fileId) {
+        if (panel) panel.classList.add("qrt-preview-panel--wide");
+        inner.classList.add("qrt-preview-inner--web");
+        html = buildDriveFilePreviewHtml(fileId, {
+            label: "Google Drive",
+            openLabel: "Open in Drive",
+            media: "video",
+        });
+    } else if (typeUpper.includes("FILE") && /drive\.google\.com/.test(url) && fileId) {
         if (panel) panel.classList.add("qrt-preview-panel--wide");
         inner.classList.add("qrt-preview-inner--web");
         html = buildDriveFilePreviewHtml(fileId, {
