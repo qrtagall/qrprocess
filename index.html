@@ -9,7 +9,39 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://proxy.qrtagall.com">
     <link rel="preconnect" href="https://script.google.com">
+    <link rel="preconnect" href="https://script.googleusercontent.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+    (function () {
+        try {
+            var id = new URLSearchParams(location.search).get("id") || "";
+            if (!id || id.indexOf("_") < 0) return;
+            var base = "https://script.google.com/macros/s/AKfycbytl1ePW3PbGoAUlnwBtCvKruI5SMQUcYxypyK399mjau981sjwtyEcSzMkYSTlOLmY/exec";
+            var email = "";
+            try {
+                email = String(localStorage.getItem("qr_claimed_email") || sessionStorage.getItem("qr_claimed_email") || "").toLowerCase();
+            } catch (eEmail) {}
+            var cb = "handleQRTagAllResponse_early";
+            var url = base + "?id=" + encodeURIComponent(id) + "&callback=" + encodeURIComponent(cb) + "&countView=1";
+            if (email) url += "&viewerEmail=" + encodeURIComponent(email);
+            window.__qrEarlySheetFetch = {
+                id: id,
+                base: base,
+                promise: fetch(url, { method: "GET", cache: "no-store", redirect: "follow" })
+                    .then(function (res) { return res.text(); })
+                    .then(function (text) {
+                        var raw = String(text || "");
+                        var wrapped = raw.match(/^[^(]+\(([\s\S]*)\)\s*;?\s*$/);
+                        if (wrapped) return JSON.parse(wrapped[1]);
+                        var trimmed = raw.trim();
+                        if (trimmed.charAt(0) === "{") return JSON.parse(trimmed);
+                        return null;
+                    })
+                    .catch(function () { return null; })
+            };
+        } catch (err) {}
+    })();
+    </script>
 
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -718,7 +750,7 @@
 
 
 <script>
-    const QRTagAll_Ver_ = "10.70";
+    const QRTagAll_Ver_ = "10.71";
 </script>
 
 
@@ -726,14 +758,14 @@
 
 <!-- bump ?v= whenever JS changes to force browsers to load the new files -->
 <script src="./js/qr-utils.js?v=20270101h"></script>
-<script src="./js/qr-cells.js?v=20270101a"></script>
+<script src="./js/qr-cells.js?v=20270101b"></script>
 <script src="./js/qr-auth.js?v=20260704a"></script>
-<script src="./js/qr-fetch.js?v=20261231a"></script>
+<script src="./js/qr-fetch.js?v=20270101a"></script>
 <script src="./js/qr-lang.js?v=20261231d"></script>
 <script src="./js/qr-edit.js?v=20260618b"></script>
 <script src="./js/qr-dashboard.js?v=20260613a"></script>
 <script src="./js/qr-ui.js?v=20270101a"></script>
-<script src="./js/qr-main.js?v=20270101b"></script>
+<script src="./js/qr-main.js?v=20270101c"></script>
 <!--   -->
 
 <!-- LOCAL DEV ONLY — do not deploy with file:// script tags (breaks claim/save on process.qrtagall.com)

@@ -217,10 +217,27 @@ async function initQRTagAll() {
             if (typeof rememberActiveQrCell === "function") {
                 rememberActiveQrCell(id);
             }
-            if (typeof startAssetFetchProgress === "function") {
-                startAssetFetchProgress(id);
-            } else if (typeof setInlineSpinnerMessage === "function") {
-                setInlineSpinnerMessage("Fetching asset info…", "fetch");
+            const cachedPayload =
+                typeof readCachedQrPagePayload === "function"
+                    ? readCachedQrPagePayload(id)
+                    : null;
+            let paintedFromCache = false;
+            if (cachedPayload && typeof applyQrFetchPayload === "function") {
+                const cachedList = applyQrFetchPayload(cachedPayload);
+                if (cachedList && cachedList.length) {
+                    paintedFromCache = true;
+                    if (typeof rememberAssetLinkHint === "function") {
+                        rememberAssetLinkHint(id, cachedList.length);
+                    }
+                    await loadAndRenderAsset(id, cachedList);
+                }
+            }
+            if (!paintedFromCache) {
+                if (typeof startAssetFetchProgress === "function") {
+                    startAssetFetchProgress(id);
+                } else if (typeof setInlineSpinnerMessage === "function") {
+                    setInlineSpinnerMessage("Fetching asset info…", "fetch");
+                }
             }
             let remoteList;
             try {
@@ -232,6 +249,9 @@ async function initQRTagAll() {
             }
             if (typeof rememberAssetLinkHint === "function") {
                 rememberAssetLinkHint(id, remoteList?.length || 0);
+            }
+            if (paintedFromCache && (!remoteList || remoteList.length === 0)) {
+                return;
             }
             await loadAndRenderAsset(id, remoteList);
         } else {

@@ -318,4 +318,5 @@
     window.rememberActiveQrCell = rememberActiveQrCell;
     window.applyClientScriptsFromServer = applyClientScriptsFromServer;
     window.prefetchClientScriptsFromMultiSheet = prefetchClientScriptsFromMultiSheet;
+    ensureQrCellsReady();
 })();

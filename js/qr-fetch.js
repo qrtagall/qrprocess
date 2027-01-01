@@ -579,6 +579,7 @@ async function saveGdriveArtifactInBrowser({
         }
         rows.splice(rowIndex, 1);
         await updateSpreadsheetFromCsv(token, sheetId, rowsToCsvText(rows));
+        await invalidateRemoteReadCache(qrId, sheetId);
         return { success: true, id: qrId };
     }
 
@@ -590,6 +591,7 @@ async function saveGdriveArtifactInBrowser({
         newRow[4] = artifactDateTimeStamp();
         rows.splice(rowIndex, 0, newRow);
         await updateSpreadsheetFromCsv(token, sheetId, rowsToCsvText(rows));
+        await invalidateRemoteReadCache(qrId, sheetId);
         return { success: true, id: qrId };
     }
 
@@ -604,6 +606,7 @@ async function saveGdriveArtifactInBrowser({
     sheetRow[4] = artifactDateTimeStamp();
     rows[rowIndex] = sheetRow;
     await updateSpreadsheetFromCsv(token, sheetId, rowsToCsvText(rows));
+    await invalidateRemoteReadCache(qrId, sheetId);
     return { success: true, id: qrId };
 }
 
@@ -1566,75 +1569,183 @@ async function checkMasterRegistryExists(id) {
     return !!(data && data.found === true);
 }
 
+const QR_PAGE_PAYLOAD_PREFIX = "qr_page_payload_";
+const QR_PAGE_PAYLOAD_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+function qrPagePayloadViewerEmail_() {
+    if (typeof sessionEmail === "string" && sessionEmail) return sessionEmail;
+    try {
+        return (
+            localStorage.getItem("qr_claimed_email") ||
+            sessionStorage.getItem("qr_claimed_email") ||
+            ""
+        );
+    } catch (e) {
+        return "";
+    }
+}
+
+function rememberQrPagePayload(id, data) {
+    const qrId = String(id || "").trim();
+    if (!qrId || !data || data.found !== true) return;
+    if (qrPagePayloadViewerEmail_()) return;
+    try {
+        sessionStorage.setItem(
+            QR_PAGE_PAYLOAD_PREFIX + qrId,
+            JSON.stringify({ t: Date.now(), data: data })
+        );
+    } catch (e) {
+        /* quota / private mode */
+    }
+}
+
+function readCachedQrPagePayload(id) {
+    const qrId = String(id || "").trim();
+    if (!qrId || qrPagePayloadViewerEmail_()) return null;
+    try {
+        const raw = sessionStorage.getItem(QR_PAGE_PAYLOAD_PREFIX + qrId);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.data || parsed.data.found !== true) return null;
+        if (Date.now() - Number(parsed.t || 0) > QR_PAGE_PAYLOAD_MAX_AGE_MS) return null;
+        return parsed.data;
+    } catch (e) {
+        return null;
+    }
+}
+
+function applyQrFetchPayload(data) {
+    if (!data) return [];
+    if (typeof applyClientScriptsFromServer === "function") {
+        applyClientScriptsFromServer(data);
+    }
+    if (data.claimStorage && typeof applyClaimStorageOptions === "function") {
+        applyClaimStorageOptions(data.claimStorage);
+    } else if (data.claimStorage) {
+        window.qrClaimStorageOptions = data.claimStorage;
+    }
+    if (data.idConfigPrefixes && typeof applyIdConfigPrefixesFromFetch === "function") {
+        applyIdConfigPrefixesFromFetch(data.idConfigPrefixes);
+    }
+    applyArtifactPolicyFromFetch(data);
+    if (data.templateDescription || data.templatePageDescription) {
+        prefillClaimFieldsFromTemplate(data);
+    }
+    if (data.found === false) {
+        return [];
+    }
+    if (data.success === false || data.error) {
+        console.warn("fetchAllRemoteSheets: server error", data.message || data.error);
+        return [];
+    }
+    if (typeof data.views !== "undefined") {
+        window.qrViewCount = Number(data.views) || 0;
+        if (typeof updateViewCountBadge === "function") {
+            updateViewCountBadge(window.qrViewCount);
+        }
+    }
+    window.qrPageDescription =
+        data.pageDescription != null ? String(data.pageDescription) : "";
+    window.qrSlideImages = parseSlideImagesPipe(
+        data.slideImages != null ? data.slideImages : ""
+    );
+    window.qrPageLanguages =
+        data.languages != null ? String(data.languages) : "";
+    if (typeof applyQrPageLanguages === "function") {
+        applyQrPageLanguages(window.qrPageLanguages);
+    }
+    const parsed = parseRemoteSheetsPayload(data);
+    if (parsed.length === 0 && data.found && data.data && data.data.assets) {
+        const keys = Object.keys(data.data.assets);
+        if (keys.length > 0) {
+            console.warn("fetchAllRemoteSheets: assets keys present but parse empty", keys);
+        }
+    }
+    return parsed;
+}
+
+async function takeEarlySheetFetch_(id, options = {}) {
+    const early = window.__qrEarlySheetFetch;
+    if (!early || early.used || early.id !== id || !options.countView) return null;
+    early.used = true;
+    const expected = multiSheetUrlForQr(id);
+    if (early.base && expected && early.base !== expected) {
+        return { mismatch: true, counted: false, data: null };
+    }
+    try {
+        const data = await early.promise;
+        return { mismatch: false, counted: true, data: data || null };
+    } catch (e) {
+        return { mismatch: false, counted: true, data: null };
+    }
+}
+
+/** After a browser GDrive save, drop the MultiSheet public read cache. */
+async function invalidateRemoteReadCache(qrId, sheetId) {
+    const id = String(qrId || "").trim();
+    const sid = String(sheetId || "").trim();
+    if (!id || !sid) return;
+    try {
+        const token = await ensureAccessTokenForMutation();
+        const sender = qrPagePayloadViewerEmail_();
+        await invokeAppsScriptPostJson(
+            {
+                mode: "invalidateReadCache",
+                id: id,
+                qrId: id,
+                sheetId: sid,
+                email: String(sender || "").toLowerCase(),
+                [QRTAGALL_AUTH_PARAM]: token,
+            },
+            multiSheetUrlForQr(id)
+        );
+    } catch (err) {
+        console.warn("invalidateRemoteReadCache:", err);
+    }
+    try {
+        sessionStorage.removeItem(QR_PAGE_PAYLOAD_PREFIX + id);
+    } catch (e2) {}
+}
+
 async function fetchAllRemoteSheets(id, options = {}) {
     // Count a view only when explicitly requested (initial page load). The
     // server excludes the owner; pass the logged-in email so owner visits skip.
+    let countView = !!options.countView;
     const viewQs = (() => {
-        if (!options.countView) return "";
+        if (!countView) return "";
         let qs = `&countView=1`;
-        const viewer =
-            typeof sessionEmail === "string" && sessionEmail ? sessionEmail : "";
+        const viewer = qrPagePayloadViewerEmail_();
         if (viewer) qs += `&viewerEmail=${encodeURIComponent(viewer)}`;
         return qs;
     })();
 
     try {
-        const data = await invokeMultiSheetGetWithFallback(
-            id,
-            (base, cb) =>
-                `${base}?id=${encodeURIComponent(id)}&callback=${cb}${viewQs}`,
-            { timeoutMs: 60000 }
-        );
+        let data = null;
+        const early = await takeEarlySheetFetch_(id, { countView: countView });
+        if (early && !early.mismatch && early.data) {
+            data = early.data;
+        } else {
+            if (early && early.counted) countView = false;
+            const retryQs = (() => {
+                if (!countView) return "";
+                let qs = `&countView=1`;
+                const viewer = qrPagePayloadViewerEmail_();
+                if (viewer) qs += `&viewerEmail=${encodeURIComponent(viewer)}`;
+                return qs;
+            })();
+            data = await invokeMultiSheetGetWithFallback(
+                id,
+                (base, cb) =>
+                    `${base}?id=${encodeURIComponent(id)}&callback=${cb}${retryQs}`,
+                { timeoutMs: 60000 }
+            );
+        }
         if (!data) {
             console.warn("fetchAllRemoteSheets: no response");
             return [];
         }
-        if (typeof applyClientScriptsFromServer === "function") {
-            applyClientScriptsFromServer(data);
-        }
-        if (data.claimStorage && typeof applyClaimStorageOptions === "function") {
-            applyClaimStorageOptions(data.claimStorage);
-        } else if (data.claimStorage) {
-            window.qrClaimStorageOptions = data.claimStorage;
-        }
-        if (data.idConfigPrefixes && typeof applyIdConfigPrefixesFromFetch === "function") {
-            applyIdConfigPrefixesFromFetch(data.idConfigPrefixes);
-        }
-        applyArtifactPolicyFromFetch(data);
-        if (data.templateDescription || data.templatePageDescription) {
-            prefillClaimFieldsFromTemplate(data);
-        }
-        if (data.found === false) {
-            return [];
-        }
-        if (data.success === false || data.error) {
-            console.warn("fetchAllRemoteSheets: server error", data.message || data.error);
-            return [];
-        }
-        if (typeof data.views !== "undefined") {
-            window.qrViewCount = Number(data.views) || 0;
-            if (typeof updateViewCountBadge === "function") {
-                updateViewCountBadge(window.qrViewCount);
-            }
-        }
-        window.qrPageDescription =
-            data.pageDescription != null ? String(data.pageDescription) : "";
-        window.qrSlideImages = parseSlideImagesPipe(
-            data.slideImages != null ? data.slideImages : ""
-        );
-        window.qrPageLanguages =
-            data.languages != null ? String(data.languages) : "";
-        if (typeof applyQrPageLanguages === "function") {
-            applyQrPageLanguages(window.qrPageLanguages);
-        }
-        const parsed = parseRemoteSheetsPayload(data);
-        if (parsed.length === 0 && data.found && data.data && data.data.assets) {
-            const keys = Object.keys(data.data.assets);
-            if (keys.length > 0) {
-                console.warn("fetchAllRemoteSheets: assets keys present but parse empty", keys);
-            }
-        }
-        return parsed;
+        rememberQrPagePayload(id, data);
+        return applyQrFetchPayload(data);
     } catch (e) {
         console.warn("fetchAllRemoteSheets:", e);
         return [];
